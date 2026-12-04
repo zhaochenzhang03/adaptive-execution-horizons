@@ -1,0 +1,216 @@
+% Research poster, 60 x 36 in landscape (ICML 2026 main-conference size option), CMU 10-703 final project.
+% Build: latexmk -pdf poster.tex   (pdfLaTeX; Overleaf: upload poster.tex + figures/, compiler pdfLaTeX)
+% Every number on this poster is taken from the final report (../Final_Report/main.pdf), whose numbers were
+% checked against the saved result files by Final_Report/scripts/verify_numbers.py; see scripts/check_poster_numbers.py.
+\documentclass{article}
+\usepackage[paperwidth=60in,paperheight=36in,margin=0in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sfdefault,lf]{FiraSans}
+\usepackage[cmintegrals]{newtxsf}
+\usepackage{anyfontsize}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+
+% ---------------- palette (same entity colours as the report figures) ----------------
+\definecolor{cmured}{HTML}{A6192E}
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{ink2}{HTML}{52514E}
+\definecolor{rule}{HTML}{D9D7D2}
+\definecolor{paper}{HTML}{F7F6F3}
+\definecolor{lublue}{HTML}{2A78D6}
+\definecolor{lublueBG}{HTML}{EAF2FC}
+\definecolor{orange}{HTML}{EB6834}
+\definecolor{t4grey}{HTML}{6E6C66}
+
+% ---------------- type scale (pt) ----------------
+\newcommand{\bodysize}{\fontsize{33}{44}\selectfont}
+\newcommand{\smallsize}{\fontsize{28}{36}\selectfont}
+\newcommand{\capsize}{\fontsize{26}{33}\selectfont}
+\newcommand{\blocktitlesize}{\fontsize{52}{60}\selectfont}
+
+\newcommand{\tier}[2][lublue]{\tikz[baseline=(t.base)]\node[fill=#1,text=white,rounded corners=6pt,inner xsep=10pt,inner ysep=5pt,font=\fontsize{24}{24}\selectfont\bfseries](t){#2};}
+\newcommand{\hl}[1]{\textbf{\color{cmured}#1}}
+
+\newtcolorbox{block}[2][]{enhanced, breakable=false, colback=white, colframe=white, boxrule=0pt,
+  left=0.45in, right=0.45in, top=0.35in, bottom=0.4in, arc=0pt, before skip=0pt, after skip=0.45in,
+  borderline north={8pt}{0pt}{cmured},
+  title={\blocktitlesize\bfseries\color{cmured}#2}, coltitle=cmured, colbacktitle=white,
+  attach title to upper, after title={\par\vspace{0.25in}}, #1}
+
+\newtcolorbox{callout}[1][]{enhanced, colback=lublueBG, colframe=lublue, boxrule=3pt, arc=10pt,
+  left=0.25in, right=0.25in, top=0.2in, bottom=0.2in, valign=center, #1}
+
+\setlist[itemize]{leftmargin=1.05em, itemsep=0.28em, topsep=0.2em, label={\color{cmured}\textbullet}}
+
+\begin{document}
+\bodysize\color{ink}
+\pagecolor{paper}
+
+% ============================== title banner ==============================
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[cmured] (current page.north west) rectangle ([yshift=-4.6in]current page.north east);
+  \node[anchor=north west, text=white, align=left, inner sep=0] at ([xshift=1.0in,yshift=-0.6in]current page.north west)
+    {\fontsize{104}{118}\selectfont\bfseries Adaptive Execution Horizons for Diffusion Policies};
+  \node[anchor=north west, text=white, align=left, inner sep=0] at ([xshift=1.0in,yshift=-2.25in]current page.north west)
+    {\fontsize{58}{68}\selectfont Can a contextual bandit learn \emph{when} a diffusion policy should replan?};
+  \node[anchor=north west, text=white!88!cmured, align=left, inner sep=0] at ([xshift=1.0in,yshift=-3.45in]current page.north west)
+    {\fontsize{40}{48}\selectfont Chenzhang Zhao \quad\textperiodcentered\quad 10-703 Deep Reinforcement Learning, Carnegie Mellon University \quad\textperiodcentered\quad Final project};
+  \node[anchor=north east, text=white, align=right, inner sep=0] at ([xshift=-1.0in,yshift=-0.75in]current page.north east)
+    {\fontsize{36}{46}\selectfont BipedalWalker-v3\\[0.15in] \fontsize{36}{46}\selectfont frozen diffusion policy \textperiodcentered{} LinUCB\\[0.15in] \fontsize{36}{46}\selectfont pre-registered held-out test};
+\end{tikzpicture}
+
+% ============================== columns ==============================
+\newsavebox{\colA}\newsavebox{\colB}\newsavebox{\colC}
+\sbox{\colA}{%
+% ---------------------------------------------------------------- column 1
+\begin{minipage}[t]{21.0in}
+\begin{block}{1\quad Question \& idea}
+Diffusion policies predict a \textbf{chunk} of future actions per call, but each call is expensive (here 50 DDIM denoising iterations). How many actions to execute before replanning is usually a \textbf{fixed} hyperparameter.
+
+\textbf{Idea:} let a contextual bandit choose the execution horizon $h_t\in\{1,2,3\}$ at every replanning point, from the current state and the proposed chunk.
+
+\begin{tcolorbox}[enhanced, colback=paper, colframe=rule, boxrule=2pt, arc=8pt, left=0.2in, right=0.2in, top=0.12in, bottom=0.12in]
+\smallsize
+\textbf{Three horizons, kept separate}\\[0.1in]
+\begin{tabular}{@{}>{\bfseries}p{6.0in}p{13.0in}@{}}
+prediction $K=8$ & actions returned by one policy call (= one chunk) \\
+execution $h_t\in\{1,2,3\}$ & actions executed before the next call \\
+feedback & env steps credited to a decision in training: $h_t$ (Stage 7) or 10 (Stage 8)
+\end{tabular}
+\end{tcolorbox}
+\end{block}
+
+\begin{block}{2\quad Method}
+\includegraphics[width=\linewidth]{figures/fig1_framework.pdf}
+\vspace{-0.1in}
+
+
+\vspace{0.2in}
+{\smallsize
+\textbf{LinUCB}\enspace $h_t=\arg\max_h\ \hat\theta_h^{\top}x_t+\alpha\sqrt{x_t^{\top}A_h^{-1}x_t}$, \ one ridge model per arm; trained online for 50 episodes, then \textbf{frozen and greedy}.
+
+\textbf{Bandit reward} (training only; evaluation uses the true return; a fall counts $-10$, not $-100$):\\[0.08in]
+\hspace*{0.3in}Stage 7\quad $y_t=\frac{1}{n_t}\sum_{k<n_t}\tilde r_{t+k}-\lambda/h_t$ \quad (the $n_t\le h_t$ executed steps)\\[0.05in]
+\hspace*{0.3in}Stage 8\quad $y_t=\frac{1}{10}\sum_{k<10}\tilde r_{t+k}-\lambda/h_t$ \quad (overlapping 10-step windows)\par}
+
+{\smallsize\textbf{Cost} = diffusion calls per env step (\textsc{c/s}); \ $h\equiv1\Rightarrow1.0$, \ $h\equiv2\Rightarrow\approx0.5$.\par}
+
+\vspace{0.15in}
+\begin{tcolorbox}[enhanced, colback=paper, colframe=rule, boxrule=2pt, arc=8pt, left=0.2in, right=0.2in, top=0.12in, bottom=0.12in]
+\smallsize \textbf{Setup.} BipedalWalker-v3 (Gymnasium, 1600-step limit). Temporal-convolution diffusion policy trained by behaviour cloning on filtered heuristic demonstrations plus 2 DAgger rounds (46{,}196 transitions), then \textbf{frozen}; deterministic DDIM sampling. The base policy is weak: under every controller the walker falls in nearly every episode, and returns cluster between $-90$ and $-100$.
+\end{tcolorbox}
+\end{block}
+
+\end{minipage}}%
+\sbox{\colB}{%
+\begin{minipage}[t]{18.8in}
+\begin{block}{3\quad Pre-registered protocol}
+\smallsize
+\begin{itemize}
+\item Seeds: train \textbf{100--149}, validation \textbf{150--169}, test \textbf{200--229} (used once).
+\item Grid $\lambda\in\{0,.025,.05,.1\}\times\alpha\in\{.25,.5,1\}$. \textbf{Rule:} best mean validation return among settings with \textsc{c/s}\,$\le$\,\textbf{0.50}. Selected: $\lambda=0.025$, $\alpha=1$; retrained with 3 bandit seeds.
+\item Baselines: fixed $h=1,2,3$; state heuristic; uniform random; random with the bandit's horizon mix.
+\item Paired by env seed ($n=30$), bootstrap 95\% CI, Wilcoxon, \textbf{Holm over 6 comparisons}. Tiers: \tier{T1} registered test, \tier[ink2]{T2} supplementary, \tier[t4grey]{T4} exploratory.
+\end{itemize}
+\end{block}
+
+\begin{block}{4\quad Held-out test: registered comparisons \ \tier{T1}}
+\begin{tcolorbox}[enhanced, blankest, left=0pt, right=0pt]
+\begin{callout}[width=5.9in, nobeforeafter, height=3.0in]\centering
+{\fontsize{76}{80}\selectfont\bfseries\color{lublue} +8.4}\\[0.12in]
+{\smallsize vs.\ fixed $h=2$, same compute\\ CI $[4.5, 12.7]$, \textbf{Holm $p=0.006$}}
+\end{callout}\hfill
+\begin{callout}[width=5.9in, nobeforeafter, height=3.0in]\centering
+{\fontsize{76}{80}\selectfont\bfseries\color{lublue} 0.503}\\[0.12in]
+{\smallsize calls per step: half of\\ replanning every step}
+\end{callout}\hfill
+\begin{callout}[width=5.9in, nobeforeafter, height=3.0in, colback=white, colframe=ink2]\centering
+{\fontsize{76}{80}\selectfont\bfseries\color{ink2} +3.0}\\[0.12in]
+{\smallsize vs.\ uniform random\\ CI $[-2.7, 8.6]$, Holm $p=0.43$}
+\end{callout}
+\end{tcolorbox}
+
+\vspace{0.25in}
+\centering\includegraphics[width=0.94\linewidth]{figures/fig3_stage7_test_paired_forest.pdf}\par
+\raggedright
+{\capsize\color{ink2} Mean paired difference with 95\% bootstrap CI, $n=30$ seeds. \textbf{Blue}: the 6 registered comparisons (3 copies pooled; Holm-corrected Wilcoxon $p$ at right). Grey: single copies. All four fixed/heuristic CIs exclude 0; only fixed $h=2$ survives Holm.\par}
+
+\end{block}
+
+\begin{block}{5\quad Return vs.\ compute \ \tier{T1}}
+\centering\includegraphics[width=0.94\linewidth]{figures/fig4_stage7_test_return_vs_compute.pdf}\par
+\raggedright
+{\capsize\color{ink2} Stars: families pooled over 3 copies (90 episodes). pooled LinUCB has the highest family mean ($-91.0$) at 0.503 \textsc{c/s}; copies differ (s0 $-87.9$ at 0.438, s2 $-94.8$ at 0.543). All controllers fall in nearly every episode.\par}
+\end{block}
+\end{minipage}}%
+\sbox{\colC}{%
+\begin{minipage}[t]{16.4in}
+\begin{block}{6\quad Delayed reward, $H=10$ \ \tier[t4grey]{T4 \,validation only}}
+Stage 8 replaced the chunk reward with an \textbf{overlapping 10-step window} (feedback horizon only: still $h_t\le3$ actions per call), same rule and limit.
+
+\centering\includegraphics[width=\linewidth]{figures/fig7_stage8_h10_validation_only.pdf}\par
+\raggedright
+{\smallsize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrc@{}}
+\toprule
+$\alpha$ & mean return & \textsc{c/s} & $\le 0.50$? \\
+\midrule
+0.25 & $-93.7$ & 0.78 & no \\
+0.5 & $-105.3$ & 0.54 & no \\
+1.0 & $-83.1$ & 0.59 & no \\
+\bottomrule
+\end{tabular*}\par}
+\vspace{0.15in}
+\begin{tcolorbox}[enhanced, colback=paper, colframe=t4grey, boxrule=3pt, arc=8pt, left=0.2in, right=0.2in, top=0.12in, bottom=0.12in]
+\smallsize \textbf{No setting met the compute limit $\Rightarrow$ none selected, no held-out test run} (reserved seeds 300--329 unused). $\alpha=1$'s high return comes with more compute and 3 long survivals; it is not evidence of improvement.
+\end{tcolorbox}
+\end{block}
+
+
+\begin{block}{7\quad Robustness \& behaviour \ \tier[ink2]{T2}}
+\smallsize
+\begin{itemize}
+\item Without the 12 seeds that had a long episode, the gain over fixed $h=1$ shrinks to $+2.5$ $[-4.2, 9.3]$; gains over fixed $h=2$ ($+7.9$), $h=3$ and the heuristic hold.
+\item The bandit picks shorter horizons when the proposed chunk is \textbf{jerky} (mean $h$ 1.61 vs.\ 2.20 by quartile) or the walker \textbf{falls fast} (1.51). These are associations.
+\item The 3 copies learn different weights and horizon mixes; s2 is slightly worse than uniform random. One pass over 50 episodes is not enough to converge.
+\end{itemize}
+\end{block}
+
+\begin{block}{8\quad Conclusions}
+\begin{itemize}
+\item[\color{lublue}\textbf{1}] \textbf{Varying the horizon beats some fixed schedules}: reliably only fixed $h=2$ after Holm, at the same compute.
+\item[\color{orange}\textbf{2}] \textbf{No reliable advantage over random horizons} ($+3.0$, $+2.7$; CIs include 0). Not equivalence: the CIs also allow gains of 8--9.
+\item[\color{t4grey}\textbf{3}] \textbf{$H=10$ delayed reward}: no compute-feasible setting; validation only.
+\end{itemize}
+\vspace{0.1in}
+{\smallsize\color{ink2} Most of the benefit appears to come from \emph{varying} $h$, not yet from choosing it from context. Limits: one task, a weak base policy, 30 test seeds.\par}
+
+\vspace{0.1in}
+{\smallsize\textbf{Next:} a stronger base policy; more bandit training; a reward that sees future consequences without favouring $h=1$; random-mix controls that isolate the value of context.\par}
+\end{block}
+
+{\fontsize{21}{26}\selectfont\color{ink2}
+\textbf{References.} Chi et al., Diffusion Policy, RSS 2023 \textperiodcentered{} Song et al., DDIM, ICLR 2021 \textperiodcentered{} Zhao et al., ACT, RSS 2023 \textperiodcentered{} Liu et al., Bidirectional Decoding, ICLR 2025 \textperiodcentered{} Li et al., LinUCB, WWW 2010 \textperiodcentered{} Ross et al., DAgger, AISTATS 2011 \textperiodcentered{} Holm, Scand.\ J.\ Stat.\ 1979 \textperiodcentered{} Towers et al., Gymnasium, 2024.\par}
+\end{minipage}}%
+\typeout{POSTER colA height+depth: \the\dimexpr\ht\colA+\dp\colA\relax}
+\typeout{POSTER colB height+depth: \the\dimexpr\ht\colB+\dp\colB\relax}
+\typeout{POSTER colC height+depth: \the\dimexpr\ht\colC+\dp\colC\relax}
+\typeout{POSTER available: \the\dimexpr 36in-5.2in-0.6in\relax}
+\begin{tikzpicture}[remember picture, overlay]
+  \node[anchor=north west, inner sep=0] at ([xshift=1.0in,yshift=-5.2in]current page.north west) {\usebox{\colA}};
+  \node[anchor=north west, inner sep=0] at ([xshift=22.9in,yshift=-5.2in]current page.north west) {\usebox{\colB}};
+  \node[anchor=north west, inner sep=0] at ([xshift=42.6in,yshift=-5.2in]current page.north west) {\usebox{\colC}};
+\end{tikzpicture}
+
+\end{document}

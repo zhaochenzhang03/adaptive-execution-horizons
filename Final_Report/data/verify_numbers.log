@@ -1,0 +1,313 @@
+OK  T4 fixed_1 mean                                              file=8.53449 paper=8.53
+OK  T4 fixed_1 ci lo                                             file=2.54037 paper=2.54
+OK  T4 fixed_1 ci hi                                             file=14.5807 paper=14.58
+OK  T4 fixed_1 median                                            file=10.7982 paper=10.8
+OK  T4 fixed_1 wins                                              file=19 paper=19
+OK  T4 fixed_1 wilcoxon p                                        file=0.0113031 paper=0.011
+OK  T4 fixed_1 holm p                                            file=0.0565153 paper=0.057
+OK  T4 fixed_1 McNemar survival p                                file=1 paper=1.0
+OK  T4 fixed_2 mean                                              file=8.44261 paper=8.44
+OK  T4 fixed_2 ci lo                                             file=4.50407 paper=4.5
+OK  T4 fixed_2 ci hi                                             file=12.7267 paper=12.73
+OK  T4 fixed_2 median                                            file=5.10705 paper=5.11
+OK  T4 fixed_2 wins                                              file=22 paper=22
+OK  T4 fixed_2 wilcoxon p                                        file=0.000951774 paper=0.001
+OK  T4 fixed_2 holm p                                            file=0.00571065 paper=0.006
+OK  T4 fixed_2 McNemar survival p                                file=1 paper=1.0
+OK  T4 fixed_3 mean                                              file=6.52608 paper=6.53
+OK  T4 fixed_3 ci lo                                             file=2.19199 paper=2.19
+OK  T4 fixed_3 ci hi                                             file=11.0723 paper=11.07
+OK  T4 fixed_3 median                                            file=4.49319 paper=4.49
+OK  T4 fixed_3 wins                                              file=20 paper=20
+OK  T4 fixed_3 wilcoxon p                                        file=0.0174537 paper=0.017
+OK  T4 fixed_3 holm p                                            file=0.0698147 paper=0.07
+OK  T4 fixed_3 McNemar survival p                                file=1 paper=1.0
+OK  T4 heuristic mean                                            file=6.22864 paper=6.23
+OK  T4 heuristic ci lo                                           file=1.9249 paper=1.92
+OK  T4 heuristic ci hi                                           file=10.8003 paper=10.8
+OK  T4 heuristic median                                          file=3.40539 paper=3.41
+OK  T4 heuristic wins                                            file=19 paper=19
+OK  T4 heuristic wilcoxon p                                      file=0.0345367 paper=0.035
+OK  T4 heuristic holm p                                          file=0.10361 paper=0.104
+OK  T4 heuristic McNemar survival p                              file=1 paper=1.0
+OK  T4 uniform_random mean                                       file=2.96305 paper=2.96
+OK  T4 uniform_random ci lo                                      file=-2.71766 paper=-2.72
+OK  T4 uniform_random ci hi                                      file=8.64186 paper=8.64
+OK  T4 uniform_random median                                     file=5.60461 paper=5.6
+OK  T4 uniform_random wins                                       file=17 paper=17
+OK  T4 uniform_random wilcoxon p                                 file=0.338742 paper=0.339
+OK  T4 uniform_random holm p                                     file=0.425866 paper=0.426
+OK  T4 uniform_random McNemar survival p                         file=1 paper=1.0
+OK  T4 matched_mix mean                                          file=2.72957 paper=2.73
+OK  T4 matched_mix ci lo                                         file=-4.32184 paper=-4.32
+OK  T4 matched_mix ci hi                                         file=9.20199 paper=9.2
+OK  T4 matched_mix median                                        file=3.48352 paper=3.48
+OK  T4 matched_mix wins                                          file=20 paper=20
+OK  T4 matched_mix wilcoxon p                                    file=0.212933 paper=0.213
+OK  T4 matched_mix holm p                                        file=0.425866 paper=0.426
+OK  T4 matched_mix McNemar survival p                            file=1 paper=1.0
+OK  T5 fixed_1 episodes                                          file=30 paper=30
+OK  T5 fixed_1 mean                                              file=-99.5037 paper=-99.5
+OK  T5 fixed_1 median                                            file=-86.9523 paper=-86.95
+OK  T5 fixed_1 sd                                                file=15.5783 paper=15.58
+OK  T5 fixed_1 mean steps                                        file=124.867 paper=124.9
+OK  T5 fixed_1 calls/step                                        file=1 paper=1.0
+OK  T5 fixed_2 episodes                                          file=30 paper=30
+OK  T5 fixed_2 mean                                              file=-99.4118 paper=-99.41
+OK  T5 fixed_2 median                                            file=-97.3413 paper=-97.34
+OK  T5 fixed_2 sd                                                file=4.7802 paper=4.78
+OK  T5 fixed_2 mean steps                                        file=194.9 paper=194.9
+OK  T5 fixed_2 calls/step                                        file=0.501283 paper=0.501
+OK  T5 fixed_3 episodes                                          file=30 paper=30
+OK  T5 fixed_3 mean                                              file=-97.4953 paper=-97.5
+OK  T5 fixed_3 median                                            file=-97.4809 paper=-97.48
+OK  T5 fixed_3 sd                                                file=0.397237 paper=0.4
+OK  T5 fixed_3 mean steps                                        file=101.967 paper=102.0
+OK  T5 fixed_3 calls/step                                        file=0.337038 paper=0.337
+OK  T5 heuristic episodes                                        file=30 paper=30
+OK  T5 heuristic mean                                            file=-97.1978 paper=-97.2
+OK  T5 heuristic median                                          file=-97.3297 paper=-97.33
+OK  T5 heuristic sd                                              file=0.63713 paper=0.64
+OK  T5 heuristic mean steps                                      file=91.9667 paper=92.0
+OK  T5 heuristic calls/step                                      file=0.567235 paper=0.567
+OK  T5 [uniform_random] episodes                                 file=90 paper=90
+OK  T5 [uniform_random] mean                                     file=-93.9323 paper=-93.93
+OK  T5 [uniform_random] median                                   file=-96.7608 paper=-96.76
+OK  T5 [uniform_random] sd                                       file=16.3227 paper=16.32
+OK  T5 [uniform_random] mean steps                               file=168.478 paper=168.5
+OK  T5 [uniform_random] calls/step                               file=0.502671 paper=0.503
+OK  T5 [matched_mix] episodes                                    file=90 paper=90
+OK  T5 [matched_mix] mean                                        file=-93.6988 paper=-93.7
+OK  T5 [matched_mix] median                                      file=-96.9546 paper=-96.95
+OK  T5 [matched_mix] sd                                          file=17.2606 paper=17.26
+OK  T5 [matched_mix] mean steps                                  file=163.489 paper=163.5
+OK  T5 [matched_mix] calls/step                                  file=0.45929 paper=0.459
+OK  T5 [linucb] episodes                                         file=90 paper=90
+OK  T5 [linucb] mean                                             file=-90.9692 paper=-90.97
+OK  T5 [linucb] median                                           file=-94.4981 paper=-94.5
+OK  T5 [linucb] sd                                               file=19.651 paper=19.65
+OK  T5 [linucb] mean steps                                       file=180.733 paper=180.7
+OK  T5 [linucb] calls/step                                       file=0.502889 paper=0.503
+OK  T5 linucb_s0 episodes                                        file=30 paper=30
+OK  T5 linucb_s0 mean                                            file=-87.9098 paper=-87.91
+OK  T5 linucb_s0 median                                          file=-94.4981 paper=-94.5
+OK  T5 linucb_s0 sd                                              file=17.7026 paper=17.7
+OK  T5 linucb_s0 mean steps                                      file=140.8 paper=140.8
+OK  T5 linucb_s0 calls/step                                      file=0.438447 paper=0.438
+OK  T5 linucb_s1 episodes                                        file=30 paper=30
+OK  T5 linucb_s1 mean                                            file=-90.1972 paper=-90.2
+OK  T5 linucb_s1 median                                          file=-87.6407 paper=-87.64
+OK  T5 linucb_s1 sd                                              file=26.6154 paper=26.62
+OK  T5 linucb_s1 mean steps                                      file=253.7 paper=253.7
+OK  T5 linucb_s1 calls/step                                      file=0.515044 paper=0.515
+OK  T5 linucb_s2 episodes                                        file=30 paper=30
+OK  T5 linucb_s2 mean                                            file=-94.8006 paper=-94.8
+OK  T5 linucb_s2 median                                          file=-95.925 paper=-95.93
+OK  T5 linucb_s2 sd                                              file=11.7417 paper=11.74
+OK  T5 linucb_s2 mean steps                                      file=147.7 paper=147.7
+OK  T5 linucb_s2 calls/step                                      file=0.543444 paper=0.543
+OK  T5 [linucb] survived (time limit)                            file=0 paper=0
+OK  T5 [uniform_random] survived (time limit)                    file=2 paper=2
+OK  T5 [matched_mix] survived (time limit)                       file=1 paper=1
+OK  T5 fixed_1 survived (time limit)                             file=0 paper=0
+OK  T5 fixed_2 survived (time limit)                             file=0 paper=0
+OK  T5 fixed_3 survived (time limit)                             file=0 paper=0
+OK  T5 heuristic survived (time limit)                           file=0 paper=0
+OK  T5 linucb_s2 out of bounds                                   file=1 paper=1
+OK  T5 uniform_random_c2 out of bounds                           file=1 paper=1
+OK  T5 matched_mix_c2 out of bounds                              file=1 paper=1
+OK  T5 linucb total calls (decisions)                            file=8180 paper=8180
+OK  text: % more calls than fixed_3                              file=49.2084 paper=49
+OK  text: % fewer calls than heuristic                           file=11.3436 paper=11
+OK  text: denoiser evals per step                                file=25.1445 paper=25
+OK  T4 delta c/s vs fixed_1                                      file=-0.497111 paper=-0.497
+OK  T4 delta c/s vs fixed_2                                      file=0.00160675 paper=0.002
+OK  T4 delta c/s vs fixed_3                                      file=0.165851 paper=0.166
+OK  T4 delta c/s vs heuristic                                    file=-0.064345 paper=-0.064
+OK  T4 delta c/s vs [uniform_random]                             file=0.000218487 paper=0.0
+OK  T4 delta c/s vs [matched_mix]                                file=0.043599 paper=0.044
+OK  T8 fixed_1 mean excl long                                    file=2.53741 paper=2.54
+OK  T8 fixed_1 lo                                                file=-4.18959 paper=-4.19
+OK  T8 fixed_1 hi                                                file=9.33089 paper=9.33
+OK  T8 fixed_1 n long seeds                                      file=12 paper=12
+OK  T8 fixed_2 mean excl long                                    file=7.87844 paper=7.88
+OK  T8 fixed_2 lo                                                file=3.33248 paper=3.33
+OK  T8 fixed_2 hi                                                file=12.577 paper=12.58
+OK  T8 fixed_2 n long seeds                                      file=12 paper=12
+OK  T8 fixed_3 mean excl long                                    file=6.71054 paper=6.71
+OK  T8 fixed_3 lo                                                file=1.6857 paper=1.69
+OK  T8 fixed_3 hi                                                file=11.8223 paper=11.82
+OK  T8 fixed_3 n long seeds                                      file=12 paper=12
+OK  T8 heuristic mean excl long                                  file=6.50829 paper=6.51
+OK  T8 heuristic lo                                              file=1.49628 paper=1.5
+OK  T8 heuristic hi                                              file=11.582 paper=11.58
+OK  T8 heuristic n long seeds                                    file=12 paper=12
+OK  T8 uniform_random mean excl long                             file=4.18752 paper=4.19
+OK  T8 uniform_random lo                                         file=-1.83539 paper=-1.84
+OK  T8 uniform_random hi                                         file=10.0348 paper=10.03
+OK  T8 uniform_random n long seeds                               file=12 paper=12
+OK  T8 matched_mix mean excl long                                file=5.14653 paper=5.15
+OK  T8 matched_mix lo                                            file=-0.169318 paper=-0.17
+OK  T8 matched_mix hi                                            file=10.514 paper=10.51
+OK  T8 matched_mix n long seeds                                  file=12 paper=12
+OK  text top3 share uniform                                      file=1.07838 paper=1.08
+OK  text top3 share matched                                      file=1.14689 paper=1.15
+OK  text top3 share fixed min %                                  file=34.9021 paper=35
+OK  text top3 share fixed max %                                  file=45.8046 paper=46
+OK  T9 linucb (pooled) vs uniform_random mean_return_diff        file=2.96305 paper=2.96
+OK  T9 linucb (pooled) vs uniform_random return_diff_ci95_lo     file=-2.71766 paper=-2.72
+OK  T9 linucb (pooled) vs uniform_random return_diff_ci95_hi     file=8.64186 paper=8.64
+OK  T9 linucb (pooled) vs uniform_random wins                    file=17 paper=17
+OK  T9 linucb (pooled) vs uniform_random mean_paired_cps_diff    file=-0.000346925 paper=-0.0
+OK  T9 linucb (pooled) vs uniform_random cps_diff_ci95_lo        file=-0.0146757 paper=-0.015
+OK  T9 linucb (pooled) vs uniform_random cps_diff_ci95_hi        file=0.0137284 paper=0.014
+OK  T9 linucb (pooled) vs matched_mix mean_return_diff           file=2.72957 paper=2.73
+OK  T9 linucb (pooled) vs matched_mix return_diff_ci95_lo        file=-4.32184 paper=-4.32
+OK  T9 linucb (pooled) vs matched_mix return_diff_ci95_hi        file=9.20199 paper=9.2
+OK  T9 linucb (pooled) vs matched_mix wins                       file=20 paper=20
+OK  T9 linucb (pooled) vs matched_mix mean_paired_cps_diff       file=0.0442371 paper=0.044
+OK  T9 linucb (pooled) vs matched_mix cps_diff_ci95_lo           file=0.0310347 paper=0.031
+OK  T9 linucb (pooled) vs matched_mix cps_diff_ci95_hi           file=0.0568894 paper=0.057
+OK  T9 linucb_s0 only vs uniform_random mean_return_diff         file=6.02244 paper=6.02
+OK  T9 linucb_s0 only vs uniform_random return_diff_ci95_lo      file=-0.70734 paper=-0.71
+OK  T9 linucb_s0 only vs uniform_random return_diff_ci95_hi      file=14.0076 paper=14.01
+OK  T9 linucb_s0 only vs uniform_random wins                     file=15 paper=15
+OK  T9 linucb_s0 only vs uniform_random mean_paired_cps_diff     file=-0.0945873 paper=-0.095
+OK  T9 linucb_s0 only vs uniform_random cps_diff_ci95_lo         file=-0.116698 paper=-0.117
+OK  T9 linucb_s0 only vs uniform_random cps_diff_ci95_hi         file=-0.0702867 paper=-0.07
+OK  T9 linucb_s0 only vs matched_mix mean_return_diff            file=5.78896 paper=5.79
+OK  T9 linucb_s0 only vs matched_mix return_diff_ci95_lo         file=-2.12663 paper=-2.13
+OK  T9 linucb_s0 only vs matched_mix return_diff_ci95_hi         file=14.4801 paper=14.48
+OK  T9 linucb_s0 only vs matched_mix wins                        file=17 paper=17
+OK  T9 linucb_s0 only vs matched_mix mean_paired_cps_diff        file=-0.0500033 paper=-0.05
+OK  T9 linucb_s0 only vs matched_mix cps_diff_ci95_lo            file=-0.0716092 paper=-0.072
+OK  T9 linucb_s0 only vs matched_mix cps_diff_ci95_hi            file=-0.0267456 paper=-0.027
+OK  T9 linucb_s1 only vs uniform_random mean_return_diff         file=3.73505 paper=3.74
+OK  T9 linucb_s1 only vs uniform_random return_diff_ci95_lo      file=-5.80139 paper=-5.8
+OK  T9 linucb_s1 only vs uniform_random return_diff_ci95_hi      file=13.8881 paper=13.89
+OK  T9 linucb_s1 only vs uniform_random wins                     file=16 paper=16
+OK  T9 linucb_s1 only vs uniform_random mean_paired_cps_diff     file=0.014531 paper=0.015
+OK  T9 linucb_s1 only vs uniform_random cps_diff_ci95_lo         file=-0.0109607 paper=-0.011
+OK  T9 linucb_s1 only vs uniform_random cps_diff_ci95_hi         file=0.0400671 paper=0.04
+OK  T9 linucb_s1 only vs matched_mix mean_return_diff            file=3.50157 paper=3.5
+OK  T9 linucb_s1 only vs matched_mix return_diff_ci95_lo         file=-7.14103 paper=-7.14
+OK  T9 linucb_s1 only vs matched_mix return_diff_ci95_hi         file=14.4526 paper=14.45
+OK  T9 linucb_s1 only vs matched_mix wins                        file=16 paper=16
+OK  T9 linucb_s1 only vs matched_mix mean_paired_cps_diff        file=0.059115 paper=0.059
+OK  T9 linucb_s1 only vs matched_mix cps_diff_ci95_lo            file=0.0352688 paper=0.035
+OK  T9 linucb_s1 only vs matched_mix cps_diff_ci95_hi            file=0.0827787 paper=0.083
+OK  T9 linucb_s2 only vs uniform_random mean_return_diff         file=-0.868353 paper=-0.87
+OK  T9 linucb_s2 only vs uniform_random return_diff_ci95_lo      file=-6.24232 paper=-6.24
+OK  T9 linucb_s2 only vs uniform_random return_diff_ci95_hi      file=4.73305 paper=4.73
+OK  T9 linucb_s2 only vs uniform_random wins                     file=14 paper=14
+OK  T9 linucb_s2 only vs uniform_random mean_paired_cps_diff     file=0.0614683 paper=0.061
+OK  T9 linucb_s2 only vs uniform_random cps_diff_ci95_lo         file=0.0421657 paper=0.042
+OK  T9 linucb_s2 only vs uniform_random cps_diff_ci95_hi         file=0.0790692 paper=0.079
+OK  T9 linucb_s2 only vs matched_mix mean_return_diff            file=-1.10183 paper=-1.1
+OK  T9 linucb_s2 only vs matched_mix return_diff_ci95_lo         file=-7.22276 paper=-7.22
+OK  T9 linucb_s2 only vs matched_mix return_diff_ci95_hi         file=4.78582 paper=4.79
+OK  T9 linucb_s2 only vs matched_mix wins                        file=17 paper=17
+OK  T9 linucb_s2 only vs matched_mix mean_paired_cps_diff        file=0.106052 paper=0.106
+OK  T9 linucb_s2 only vs matched_mix cps_diff_ci95_lo            file=0.0861229 paper=0.086
+OK  T9 linucb_s2 only vs matched_mix cps_diff_ci95_hi            file=0.124155 paper=0.124
+horizon_mix_check.csv columns: ['method', 'frac_h1', 'frac_h2', 'frac_h3', 'decisions']
+    {'method': 'fixed_1', 'frac_h1': '1.0', 'frac_h2': '0.0', 'frac_h3': '0.0', 'decisions': '3746.0'}
+    {'method': 'fixed_2', 'frac_h1': '0.0', 'frac_h2': '1.0', 'frac_h3': '0.0', 'decisions': '2931.0'}
+    {'method': 'fixed_3', 'frac_h1': '0.0', 'frac_h2': '0.0', 'frac_h3': '1.0', 'decisions': '1031.0'}
+    {'method': 'heuristic', 'frac_h1': '0.3904153354632588', 'frac_h2': '0.4562300319488818', 'frac_h3': '0.15335463258785942', 'decisions': '1565.0'}
+    {'method': 'linucb_s0', 'frac_h1': '0.21976241900647947', 'frac_h2': '0.2661987041036717', 'frac_h3': '0.5140388768898488', 'decisions': '1852.0'}
+    {'method': 'linucb_s1', 'frac_h1': '0.3096938775510204', 'frac_h2': '0.43826530612244896', 'frac_h3': '0.25204081632653064', 'decisions': '3920.0'}
+    {'method': 'linucb_s2', 'frac_h1': '0.37583056478405313', 'frac_h2': '0.40822259136212624', 'frac_h3': '0.2159468438538206', 'decisions': '2408.0'}
+    {'method': 'matched_mix_c0', 'frac_h1': '0.2983906046107003', 'frac_h2': '0.2379295345802523', 'frac_h3': '0.46367986080904744', 'decisions': '2299.0'}
+    {'method': 'matched_mix_c1', 'frac_h1': '0.2840610205155181', 'frac_h2': '0.2325092056812204', 'frac_h3': '0.48342977380326146', 'decisions': '1901.0'}
+    {'method': 'matched_mix_c2', 'frac_h1': '0.2799061767005473', 'frac_h2': '0.24354964816262706', 'frac_h3': '0.4765441751368256', 'decisions': '2558.0'}
+    {'method': 'uniform_random_c0', 'frac_h1': '0.343811394891945', 'frac_h2': '0.33153241650294696', 'frac_h3': '0.32465618860510803', 'decisions': '2036.0'}
+    {'method': 'uniform_random_c1', 'frac_h1': '0.3273542600896861', 'frac_h2': '0.34130543099152966', 'frac_h3': '0.33134030891878424', 'decisions': '2007.0'}
+    {'method': 'uniform_random_c2', 'frac_h1': '0.3269069572506287', 'frac_h2': '0.34087734003911707', 'frac_h3': '0.33221570271025425', 'decisions': '3579.0'}
+    {'method': '[target matched mix, from validation]', 'frac_h1': '0.28673550436854645', 'frac_h2': '0.24463860206513105', 'frac_h3': '0.4686258935663225', 'decisions': ''}
+OK  text jerk top quartile                                       file=1.61467 paper=1.61
+OK  text jerk bottom quartile                                    file=2.20049 paper=2.2
+OK  text vel_y bottom quartile                                   file=1.51345 paper=1.51
+OK  text |ang vel| top quartile                                  file=1.76186 paper=1.76
+OK  text pre-fall mean                                           file=1.83778 paper=1.84
+OK  text pre-fall n                                              file=450 paper=450
+OK  text other mean                                              file=2.00091 paper=2.0
+OK  text other n                                                 file=7730 paper=7730
+OK  text heuristic agreement %                                   file=46.2958 paper=46
+linucb_weights.csv columns: ['state', 'feature', 'h1', 'h2', 'h3'] ... (chunk_jerk/h3 checked by hand: +3.56, -2.25, -2.19)
+OK  T3 l=0 a=0.25 mean                                           file=-102.559 paper=-102.56
+OK  T3 l=0 a=0.25 median                                         file=-118.111 paper=-118.11
+OK  T3 l=0 a=0.25 c/s                                            file=0.772813 paper=0.773
+OK  T3 l=0 a=0.5 mean                                            file=-98.6758 paper=-98.68
+OK  T3 l=0 a=0.5 median                                          file=-97.3996 paper=-97.4
+OK  T3 l=0 a=0.5 c/s                                             file=0.419629 paper=0.42
+OK  T3 l=0 a=1 mean                                              file=-86.5654 paper=-86.57
+OK  T3 l=0 a=1 median                                            file=-96.1457 paper=-96.15
+OK  T3 l=0 a=1 c/s                                               file=0.501842 paper=0.502
+OK  T3 l=0.025 a=0.25 mean                                       file=-89.931 paper=-89.93
+OK  T3 l=0.025 a=0.25 median                                     file=-96.3585 paper=-96.36
+OK  T3 l=0.025 a=0.25 c/s                                        file=0.558562 paper=0.559
+OK  T3 l=0.025 a=0.5 mean                                        file=-85.2819 paper=-85.28
+OK  T3 l=0.025 a=0.5 median                                      file=-86.4184 paper=-86.42
+OK  T3 l=0.025 a=0.5 c/s                                         file=0.524407 paper=0.524
+OK  T3 l=0.025 a=1 mean                                          file=-88.6722 paper=-88.67
+OK  T3 l=0.025 a=1 median                                        file=-98.4436 paper=-98.44
+OK  T3 l=0.025 a=1 c/s                                           file=0.460666 paper=0.461
+OK  T3 l=0.05 a=0.25 mean                                        file=-96.9623 paper=-96.96
+OK  T3 l=0.05 a=0.25 median                                      file=-97.0099 paper=-97.01
+OK  T3 l=0.05 a=0.25 c/s                                         file=0.467895 paper=0.468
+OK  T3 l=0.05 a=0.5 mean                                         file=-97.8339 paper=-97.83
+OK  T3 l=0.05 a=0.5 median                                       file=-97.0442 paper=-97.04
+OK  T3 l=0.05 a=0.5 c/s                                          file=0.4776 paper=0.478
+OK  T3 l=0.05 a=1 mean                                           file=-96.6402 paper=-96.64
+OK  T3 l=0.05 a=1 median                                         file=-96.7269 paper=-96.73
+OK  T3 l=0.05 a=1 c/s                                            file=0.497291 paper=0.497
+OK  T3 l=0.1 a=0.25 mean                                         file=-96.7624 paper=-96.76
+OK  T3 l=0.1 a=0.25 median                                       file=-96.7337 paper=-96.73
+OK  T3 l=0.1 a=0.25 c/s                                          file=0.594543 paper=0.595
+OK  T3 l=0.1 a=0.5 mean                                          file=-95.549 paper=-95.55
+OK  T3 l=0.1 a=0.5 median                                        file=-96.9752 paper=-96.98
+OK  T3 l=0.1 a=0.5 c/s                                           file=0.448573 paper=0.449
+OK  T3 l=0.1 a=1 mean                                            file=-97.143 paper=-97.14
+OK  T3 l=0.1 a=1 median                                          file=-97.0954 paper=-97.1
+OK  T3 l=0.1 a=1 c/s                                             file=0.405789 paper=0.406
+OK  T3 number eligible                                           file=7 paper=7
+    selected by rule from grid: linucb_chunk_l0.025_a1_s0
+OK  matched mix P(h=1)                                           file=0.286736 paper=0.287
+OK  matched mix P(h=2)                                           file=0.244639 paper=0.245
+OK  matched mix P(h=3)                                           file=0.468626 paper=0.469
+OK  val linucb_s1 mean                                           file=-80.4316 paper=-80.43
+OK  val linucb_s2 mean                                           file=-92.268 paper=-92.27
+OK  val [linucb] mean                                            file=-87.1239 paper=-87.12
+OK  val [uniform_random] mean                                    file=-92.2744 paper=-92.27
+OK  val linucb_s1 c/s                                            file=0.523498 paper=0.523
+OK  val linucb_s2 c/s                                            file=0.51829 paper=0.518
+OK  val [linucb] c/s                                             file=0.50861 paper=0.509
+OK  val [uniform_random] c/s                                     file=0.505338 paper=0.505
+OK  val vs uniform mean                                          file=5.15052 paper=5.2
+OK  val vs uniform lo                                            file=-2.74682 paper=-2.7
+OK  val vs uniform hi                                            file=13.3358 paper=13.3
+OK  val vs fixed min                                             file=10.2779 paper=10.3
+OK  val vs fixed max                                             file=17.5226 paper=17.5
+h10_grid_validation.csv columns: ['method', 'episodes', 'mean_return', 'median_return', 'std_return', 'mean_steps', 'median_steps', 'total_calls', 'total_steps', 'calls_per_step_micro', 'calls_per_step_macro', 'return_per_1k_calls', 'frac_h1', 'frac_h2', 'frac_h3', 'survived', 'long_episodes', 'n_fall', 'n_out_of_bounds', 'n_success', 'n_time_limit', 'n_max_steps', 'pareto_optimal', 'selected', 'meets_cps_limit']
+OK  T6 a=0.25 mean_return                                        file=-93.6667 paper=-93.67
+OK  T6 a=0.25 median_return                                      file=-95.9342 paper=-95.93
+OK  T6 a=0.25 std_return                                         file=6.92149 paper=6.92
+OK  T6 a=0.25 calls_per_step_micro                               file=0.781617 paper=0.782
+OK  T6 a=0.25 calls_per_step_macro                               file=0.815628 paper=0.816
+OK  T6 a=0.25 survived                                           file=0 paper=0
+OK  T6 a=0.5 mean_return                                         file=-105.325 paper=-105.32
+OK  T6 a=0.5 median_return                                       file=-98.2549 paper=-98.25
+OK  T6 a=0.5 std_return                                          file=10.5674 paper=10.57
+OK  T6 a=0.5 calls_per_step_micro                                file=0.538638 paper=0.539
+OK  T6 a=0.5 calls_per_step_macro                                file=0.527777 paper=0.528
+OK  T6 a=0.5 survived                                            file=0 paper=0
+OK  T6 a=1 mean_return                                           file=-83.0862 paper=-83.09
+OK  T6 a=1 median_return                                         file=-89.6474 paper=-89.65
+OK  T6 a=1 std_return                                            file=30.2584 paper=30.26
+OK  T6 a=1 calls_per_step_micro                                  file=0.590579 paper=0.591
+OK  T6 a=1 calls_per_step_macro                                  file=0.653317 paper=0.653
+OK  T6 a=1 survived                                              file=3 paper=3
+exploratory_paired columns: ['analysis', 'reference', 'other', 'n_seeds', 'mean_diff', 'ci95_lo', 'ci95_hi', 'median_diff', 'wins', 'losses', 'wilcoxon_p', 'cps_diff']
+
+292 checks OK, 0 failed

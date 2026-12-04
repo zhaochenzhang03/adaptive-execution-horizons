@@ -1,0 +1,549 @@
+% Final report, 10-703 Deep Reinforcement Learning project.
+% Compile: pdflatex main && bibtex main && pdflatex main && pdflatex main   (or: latexmk -pdf main)
+% Overleaf: upload main.tex, refs.bib and the figures/ folder; compiler pdfLaTeX.
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{charter}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\definecolor{secred}{HTML}{A6192E}
+\titleformat{\section}{\large\bfseries\color{secred}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{secred}}{\thesubsection}{0.6em}{}
+\titleformat{\paragraph}[runin]{\normalsize\bfseries}{}{}{}[.]
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{3pt}
+
+\newcommand{\calls}{\textsc{c/s}}           % diffusion-policy calls per environment step
+\newcommand{\Kp}{K}                         % prediction horizon
+\newcommand{\Hfb}{H}                        % Stage 8 feedback window
+\newcommand{\tier}[1]{\textsf{\small[#1]}}  % evidence-tier tag
+
+\title{\textbf{Adaptive Execution Horizons for Diffusion Policies:\\ A Contextual-Bandit Study on BipedalWalker}}
+\author{Chenzhang Zhao\\ \small 10-703 Deep Reinforcement Learning, Carnegie Mellon University --- Final project report}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Diffusion policies predict a short chunk of future actions per inference call, but they are expensive to query, and the number of predicted actions that are actually executed before replanning is usually a fixed hyperparameter. We ask whether a contextual bandit can learn \emph{when} a frozen diffusion policy should replan, improving control performance while reducing the number of expensive policy calls. On BipedalWalker-v3 we use an imitation-learned diffusion policy that predicts $\Kp=8$ actions per call and let a disjoint LinUCB controller choose to execute $h\in\{1,2,3\}$ of them, using 13 features of the current state and of the proposed chunk. Hyperparameters were selected on validation seeds by a pre-registered rule (best return subject to at most 0.50 calls per step), and the selected controller, retrained under three bandit seeds, was evaluated once on 30 held-out environment seeds. On this test, the bandit's mean return was higher than every fixed-horizon schedule and a hand-written heuristic, but after Holm correction over the six registered comparisons only the difference against executing two actions per call was significant ($+8.4$, 95\% CI $[4.5, 12.7]$, Holm $p=0.006$), at the same compute ($0.503$ vs.\ $0.501$ calls per step). The bandit showed no reliable advantage over random horizon selection, whether uniform ($+3.0$, $[-2.7, 8.6]$, Holm $p=0.43$) or matched to the bandit's own validation horizon mix ($+2.7$, $[-4.3, 9.2]$, Holm $p=0.43$); these intervals are wide and do not establish equivalence. An exploratory follow-up that replaced the chunk-level bandit reward with a delayed reward over a 10-step window produced no setting within the compute limit on validation, so it was not tested. All policies in this study fall in nearly every episode, so the absolute performance level is low and the effects we measure are modest.
+\end{abstract}
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Diffusion policies \citep{chi2023diffusion} represent a robot or agent policy as a conditional denoising diffusion model \citep{ho2020ddpm} over short sequences of future actions. A single inference call runs many denoising iterations (here, 50 DDIM steps \citep{song2021ddim}) and returns an \emph{action chunk}: a sequence of $\Kp$ actions. Executing several actions of the chunk before calling the policy again amortises the inference cost, and action chunking is also credited with smoother, more temporally consistent behaviour \citep{zhao2023act,chi2023diffusion}. The price is reactivity: actions executed open-loop cannot respond to disturbances that occur after the chunk was predicted \citep{liu2025bid}. In most implementations the number of executed actions, the \emph{execution horizon}, is a fixed hyperparameter.
+
+A natural alternative is to choose the execution horizon adaptively: replan quickly when the situation is delicate, and execute more of the chunk when it is not. This resembles adaptive computation \citep{graves2016act} applied at the level of control. Because the choice is made repeatedly, has a small discrete action set and benefits from contextual information, we cast it as a contextual bandit problem \citep{lattimore2020bandit} and use LinUCB \citep{li2010linucb,chu2011linear}. The question this report answers is:
+
+\begin{quote}
+\emph{Can a contextual bandit learn when a diffusion policy should replan, improving control performance while reducing expensive policy inference?}
+\end{quote}
+
+We study this question on BipedalWalker-v3 \citep{towers2024gymnasium} with a frozen diffusion policy trained by behaviour cloning and DAgger-style data aggregation \citep{ross2011dagger}. The diffusion policy predicts $\Kp=8$ actions; the bandit chooses to execute $h\in\{1,2,3\}$ of them. We separate three horizons that are easy to conflate (Figure~\ref{fig:framework}): the \emph{prediction horizon} $\Kp=8$ (actions per policy call), the \emph{execution horizon} $h_t\in\{1,2,3\}$ (actions executed before the next call), and the \emph{feedback horizon} (environment steps whose rewards are credited to a bandit decision during training). Compute is measured as diffusion-policy calls per environment step, not wall-clock time.
+
+The study followed a pre-registered protocol: hyperparameter selection on validation seeds with a fixed rule and a compute limit, a single evaluation on held-out test seeds, six registered paired comparisons with Holm correction, and explicit evidence tiers that separate the registered test from supplementary and exploratory analyses. Our findings are:
+
+\begin{enumerate}[leftmargin=*,label=\textbf{F\arabic*.}]
+\item \textbf{Variable horizons improve on some fixed schedules.} On held-out seeds the bandit's mean return exceeded all three fixed-horizon schedules and the heuristic, with bootstrap intervals excluding zero, but only the comparison with a fixed horizon of 2 remained significant after Holm correction. Its compute (0.503 calls per step) was half that of replanning every step and essentially equal to a fixed horizon of 2.
+\item \textbf{No reliable advantage over random horizon selection.} Against uniform random horizons and against random horizons drawn from the bandit's own validation mix, the differences were small and their confidence intervals include zero. This is an absence of evidence for an advantage, not evidence of equivalence.
+\item \textbf{A delayed 10-step bandit reward did not yield a compute-feasible controller.} In an exploratory, validation-only follow-up, none of the three settings met the compute limit, so no setting was selected and no held-out test was run.
+\end{enumerate}
+
+Taken together, the results suggest that most of the benefit over fixed schedules in this setting comes from \emph{varying} the execution horizon, rather than from the bandit's ability to choose it from context. We discuss reasons, including the low absolute performance of the underlying policy, in Section~\ref{sec:discussion}.
+
+% =====================================================================
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Diffusion models for control}
+Denoising diffusion probabilistic models \citep{ho2020ddpm} and their deterministic DDIM samplers \citep{song2021ddim} have been used to generate trajectories for planning \citep{janner2022diffuser} and to represent visuomotor policies over action sequences \citep{chi2023diffusion}. \citet{chi2023diffusion} use receding-horizon control: they predict a sequence of actions and execute a fixed number of them before replanning, and they report that this trade-off between temporal consistency and responsiveness matters in practice. Our diffusion policy follows this design with a small temporal-convolution network on low-dimensional state input.
+
+\paragraph{Action chunking and execution horizons}
+Action Chunking with Transformers \citep{zhao2023act} predicts chunks of actions and smooths overlapping predictions by temporal ensembling. \citet{liu2025bid} analyse the trade-off of chunk length directly: longer open-loop execution improves consistency but reduces reactivity to unexpected states, and they propose a test-time sampling procedure (Bidirectional Decoding) that selects among sampled chunks. These works fix the number of executed actions or modify how a chunk is chosen; we instead keep a single deterministic chunk and learn how many of its actions to execute at each decision.
+
+\paragraph{Reducing inference cost}
+A complementary route to cheaper diffusion policies is to make each call cheaper, for example by distilling the denoiser into a consistency model that needs one or a few steps \citep{prasad2024consistency}. Our approach reduces the number of calls rather than their cost, and the two could be combined. More broadly, deciding how much computation to spend per input is the subject of adaptive computation time \citep{graves2016act}.
+
+\paragraph{Contextual bandits and delayed feedback}
+LinUCB \citep{li2010linucb} keeps a ridge-regression estimate of each arm's reward and adds an upper-confidence bonus; \citet{chu2011linear} and \citet{abbasi2011improved} analyse its regret, and \citet{lattimore2020bandit} give a textbook treatment. Treating each replanning decision as an independent bandit round ignores the effect of the current decision on future states, which a full reinforcement-learning formulation would model \citep{sutton2018rl}; we accept this approximation for simplicity and sample efficiency, and we test a longer reward window as a partial correction. Bandit learning with delayed feedback is analysed by \citet{joulani2013delayed}. Our Stage 8 reward also has to handle episodes cut off by a time limit, where \citet{pardo2018timelimits} recommend that truncation not be treated as a true terminal state.
+
+\paragraph{Imitation learning}
+The diffusion policy is trained by behaviour cloning on heuristic demonstrations and two rounds of DAgger-style aggregation \citep{ross2011dagger}, in which states visited by the learned policy are labelled by the demonstrator.
+
+% =====================================================================
+\section{Method}
+\label{sec:method}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig1_framework.pdf}
+  \caption{\textbf{Adaptive execution-horizon control loop} (schematic). Each diffusion-policy call (50 DDIM denoising iterations) returns an 8-action chunk $A_t$. LinUCB scores the context $x_t$, built from the state $s_t$ and the chunk, and chooses $h_t\in\{1,2,3\}$. The first $h_t$ actions are executed open-loop (dark blue, shown for $h_t=2$); the light-blue cell marks the largest possible horizon, and the grey cells are never executed. The policy is then called again on $s_{t+h_t}$. Bottom: during training only, the bandit is updated with a reward that covers either the $h_t$ executed steps (Stage~7) or a 10-step window starting at the decision (Stage~8). Stage~8 windows overlap across decisions, but replanning still happens every $h_t$ steps. A window cut short by the time limit is averaged over the steps that exist (Eq.~\ref{eq:windowreward}).}
+  \label{fig:framework}
+\end{figure}
+
+\subsection{Diffusion policy and action chunks}
+
+Let $s_t\in\mathbb{R}^{24}$ be the BipedalWalker observation and $a_t\in[-1,1]^4$ the action. The diffusion policy $\pi_\theta$ maps the current observation to a chunk of $\Kp=8$ actions,
+\begin{equation}
+  A_t = \pi_\theta(s_t) = (\hat a_t, \hat a_{t+1}, \ldots, \hat a_{t+\Kp-1}) \in [-1,1]^{\Kp\times 4}.
+  \label{eq:chunk}
+\end{equation}
+The network is a conditional temporal-convolution denoiser (hidden width 128, 4 residual blocks) trained with a 100-step DDPM noise schedule (squared-cosine) and epsilon prediction. At inference we use a DDIM sampler with 50 denoising iterations and $\eta=0$, starting from a fixed initial noise sample, so the chunk is a deterministic function of $s_t$. Observations are standardised with the training statistics and sampled actions are clipped to $[-1,1]$. We count \textbf{one policy call as one chunk}: one call costs 50 network evaluations, and we do not count denoising iterations or wall-clock time separately. The checkpoint was trained once (Appendix~\ref{app:dev}) and kept frozen throughout this study.
+
+\subsection{Execution horizon and replanning}
+
+At a replanning point $t$ the controller chooses an execution horizon $h_t\in\mathcal{H}=\{1,2,3\}$, and the environment executes
+\begin{equation}
+  a_{t+k} = \mathrm{clip}(\hat a_{t+k}, -1, 1), \qquad k=0,\ldots,h_t-1,
+  \label{eq:execute}
+\end{equation}
+after which the remaining $\Kp-h_t$ actions are discarded and the policy is called again on $s_{t+h_t}$. If the episode ends inside the horizon, fewer than $h_t$ actions are executed. Over an episode (or a set of episodes) the compute measure is
+\begin{equation}
+  \calls = \frac{\text{number of diffusion-policy calls}}{\text{number of environment steps}},
+  \label{eq:cps}
+\end{equation}
+which equals $1$ for $h\equiv1$ and approaches $1/h$ for a fixed $h$. When aggregating over episodes we use the ratio of totals (``micro'' average), as in the selection rule. Because the last chunk of an episode may be cut short, fixed horizons 2 and 3 have \calls{} of $0.501$ and $0.337$ on the test seeds rather than exactly $1/2$ and $1/3$.
+
+Importantly, the chunk is generated \emph{before} $h_t$ is chosen, so the controller can use features of the proposed plan at no extra cost, and the choice of $h_t$ never changes the number of actions the policy predicts.
+
+\subsection{Context features}
+
+The context $x_t=\phi(s_t,A_t)\in\mathbb{R}^{13}$ consists of a bias term; nine state features (the standardised hull angle and its absolute value, the standardised hull angular velocity and its absolute value, the standardised horizontal and vertical velocities, the two leg-contact flags and the minimum of the ten lidar readings); and three chunk features: the temporal spread of the chunk (standard deviation over its $\Kp$ steps, averaged over action dimensions), its jerk ($\frac{1}{\Kp-1}\sum_k\|\hat a_{t+k+1}-\hat a_{t+k}\|_1/4$, the mean absolute change between consecutive actions) and the mean absolute magnitude of its first action. Every feature is clipped to $[-5,5]$.
+
+\subsection{LinUCB horizon controller}
+
+We use disjoint LinUCB \citep{li2010linucb} with one ridge-regression model per horizon. For each arm $h$ the controller keeps $\mathbf{A}_h\in\mathbb{R}^{13\times13}$, initialised to the identity (ridge parameter 1), and $\mathbf{b}_h\in\mathbb{R}^{13}$, initialised to zero. At decision $t$,
+\begin{equation}
+  \hat\theta_h = \mathbf{A}_h^{-1}\mathbf{b}_h, \qquad
+  h_t = \arg\max_{h\in\mathcal{H}} \; \hat\theta_h^\top x_t + \alpha\sqrt{x_t^\top \mathbf{A}_h^{-1} x_t},
+  \label{eq:linucb}
+\end{equation}
+with ties broken uniformly at random. After the bandit reward $y_t$ for this decision is available, only the chosen arm is updated,
+\begin{equation}
+  \mathbf{A}_{h_t} \leftarrow \mathbf{A}_{h_t} + x_t x_t^\top, \qquad \mathbf{b}_{h_t} \leftarrow \mathbf{b}_{h_t} + y_t\, x_t,
+  \label{eq:update}
+\end{equation}
+where $\mathbf{A}_{h_t}^{-1}$ is maintained by the Sherman--Morrison formula. The controller is trained online for a single pass of 50 training episodes (one per training seed) and then frozen. At evaluation the exploration bonus is switched off ($\alpha=0$ in Eq.~\ref{eq:linucb}) and no updates are made, so the evaluated controller is a fixed greedy policy.
+
+\subsection{Bandit rewards}
+
+The bandit reward is a training signal only; all evaluation uses the unmodified environment return. BipedalWalker gives a reward of $-100$ when the walker falls. Because this single value would dominate a per-decision average, the bandit sees an adjusted reward $\tilde r_k$ that equals the environment reward $r_k$, except that the fall penalty is replaced by $-c_{\text{fall}}$ with $c_{\text{fall}}=10$. A compute penalty $\lambda/h_t$ makes shorter horizons more expensive.
+
+\paragraph{Stage 7: chunk reward}
+The reward for decision $t$ averages the adjusted reward over the $n_t\le h_t$ steps that were actually executed:
+\begin{equation}
+  y_t = \frac{1}{n_t}\sum_{k=0}^{n_t-1}\tilde r_{t+k} \;-\; \frac{\lambda}{h_t}.
+  \label{eq:chunkreward}
+\end{equation}
+The feedback horizon therefore equals the execution horizon, and each update uses only the consequences of the actions the decision executed.
+
+\paragraph{Stage 8: delayed window reward}
+Because a short-horizon reward cannot see the delayed effect of a decision (for example a fall a few steps later), Stage 8 credits each decision with a window of $\Hfb=10$ environment steps starting at the decision, regardless of $h_t$:
+\begin{equation}
+  y_t = \frac{1}{D_t}\sum_{k=0}^{n_t-1}\tilde r_{t+k} \;-\; \frac{\lambda}{h_t},\qquad
+  n_t=\min(\Hfb, T-t),\quad
+  D_t=\begin{cases}\Hfb & \text{window full, or episode terminated}\\ n_t & \text{episode truncated (time limit)}\end{cases}
+  \label{eq:windowreward}
+\end{equation}
+where $T$ is the episode length. A terminal window (fall, out of bounds, success) is padded with zeros, so a fall inside the window contributes $-c_{\text{fall}}/\Hfb=-1$; a truncated window is averaged over the steps that exist, so that the time limit is not treated as a failure \citep{pardo2018timelimits}. Windows of consecutive decisions overlap, so each environment reward is credited to several decisions, and a decision's reward depends on the actions chosen at later decisions. The update in Eq.~\ref{eq:update} is applied when the window closes, up to 10 steps after the decision. Importantly, \textbf{the 10-step window is a feedback horizon, not an execution horizon}: the controller still executes $h_t\le3$ actions per call.
+
+% =====================================================================
+\section{Experimental setup}
+\label{sec:setup}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Experimental configuration shared by Stages 7 and 8 unless noted.}
+\label{tab:config}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Item & Value \\
+\midrule
+Environment & BipedalWalker-v3 (Gymnasium), 1600-step time limit, $s\in\mathbb{R}^{24}$, $a\in[-1,1]^4$ \\
+Diffusion policy & DAgger round-2 checkpoint, frozen (SHA-256 \texttt{136290d5\ldots}) \\
+Sampler & DDIM, 50 denoising iterations, $\eta=0$, fixed initial noise (deterministic) \\
+Prediction horizon & $\Kp=8$ actions per call \\
+Execution horizons & $h\in\{1,2,3\}$ \\
+Context & 13 features (bias, 9 state, 3 chunk), clipped to $[-5,5]$ \\
+Bandit & disjoint LinUCB, ridge 1; greedy and frozen at evaluation \\
+Bandit training & 50 episodes, one per training seed, single online pass \\
+Fall penalty in bandit reward & $c_{\text{fall}}=10$ (environment: 100) \\
+Training seeds & 100--149 \\
+Validation seeds & 150--169 (20 episodes per controller) \\
+Test seeds (Stage 7) & 200--229 (30 episodes per controller), used once \\
+Stage 7 grid & $\lambda\in\{0, 0.025, 0.05, 0.1\}\times\alpha\in\{0.25, 0.5, 1\}$, feedback = chunk (Eq.~\ref{eq:chunkreward}) \\
+Stage 8 grid & $\lambda=0.025$, $\alpha\in\{0.25, 0.5, 1\}$, feedback = $\Hfb=10$ window (Eq.~\ref{eq:windowreward}) \\
+Compute limit & validation \calls{} $\le 0.50$ (ratio of totals) \\
+Bandit seeds & grid: 0; selected setting retrained with seeds 1 and 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Environment and policy}
+Table~\ref{tab:config} summarises the configuration. The diffusion policy was trained before this study on filtered heuristic demonstrations plus two rounds of DAgger-style aggregation, and it is used unchanged; its development is summarised in Appendix~\ref{app:dev}. The policy is weak in absolute terms: under every controller studied here, the walker falls in nearly every episode, and returns cluster around $-90$ to $-100$. Returns above about $-90$ usually come from episodes in which the walker survives longer before falling.
+
+\paragraph{Controllers}
+Table~\ref{tab:baselines} lists the controllers. The heuristic is a hand-written state rule. The two random baselines isolate the value of the bandit's \emph{choice} from the value of \emph{varying} the horizon: uniform random has about the same \calls{} as the bandit, and the matched-mix baseline draws horizons with the frequencies that the selected bandit used on the validation seeds, so it reproduces the bandit's horizon mix without its state dependence. Random controllers are re-seeded per episode from the controller seed and the environment seed, and each was run with three controller seeds (c0--c2), mirroring the three bandit copies.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Controllers compared on the held-out test. Every controller uses the same frozen diffusion policy and the same chunk; only the number of executed actions differs.}
+\label{tab:baselines}
+\begin{tabular}{@{}p{2.6cm}p{11.6cm}@{}}
+\toprule
+Controller & Rule for $h_t$ \\
+\midrule
+Fixed $h=1,2,3$ & Always execute $1$, $2$ or $3$ actions per call. \\
+Heuristic & $h_t=1$ if $|\text{hull angle}|>0.35$ or $|\text{angular velocity}|>0.5$; else $h_t=2$ if $|\text{hull angle}|>0.15$; else $h_t=3$ (raw observation units). \\
+Uniform random & $h_t$ uniform on $\{1,2,3\}$, independent of the state; 3 controller seeds. \\
+Matched-mix random & $h_t$ drawn independently with $P(1,2,3)=(0.287, 0.245, 0.469)$, the selected bandit's validation horizon frequencies; 3 controller seeds. \\
+LinUCB (ours) & Eq.~\ref{eq:linucb} with the selected $(\lambda,\alpha)$, greedy and frozen; 3 copies trained with bandit seeds 0, 1, 2. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Selection rule}
+The selection rule was fixed before the grid was run. Among LinUCB settings whose validation \calls{} (total calls divided by total steps over the 20 validation episodes) is at most $0.50$, choose the highest mean validation return; settings within 1.0 return points of the best are tied, and ties go to the lowest \calls{}, then the smallest $\lambda$, then the smallest $\alpha$. If no setting is eligible, no setting is selected and the stage stops. The selected setting was then retrained with two further bandit seeds, and the three copies were evaluated with the baselines on the test seeds exactly once.
+
+\paragraph{Statistics}
+The environment seed is the unit of analysis. For a family with several copies (LinUCB, or a random baseline with three controller seeds), returns are first averaged over copies for each seed, and differences are paired by seed ($n=30$ on the test). For each comparison we report the mean paired difference with a 95\% percentile bootstrap confidence interval (10{,}000 resamples of seeds) \citep{efron1979bootstrap}, the median difference, wins and losses, and a two-sided Wilcoxon signed-rank test \citep{wilcoxon1945}. The six registered comparisons are LinUCB against fixed $h=1,2,3$, the heuristic, uniform random and matched-mix random, and their $p$-values are Holm-corrected \citep{holm1979} as one family. Survival differences use McNemar's test \citep{mcnemar1947}. Sensitivity analyses (trimmed and winsorised means, leave-one-seed-out, the share of the total difference due to the three largest seeds, and exclusion of seeds with long episodes) are supplementary.
+
+\paragraph{Evidence tiers}
+To keep claims calibrated we label every result with one of four tiers: \tier{T1} the registered held-out test comparisons; \tier{T2} supplementary analyses of the same test episodes; \tier{T3} validation results, which are biased upward for the selected setting because they were used for selection; \tier{T4} exploratory results, including all of Stage 8 and the development stages. Only T1 supports confirmatory claims.
+
+% =====================================================================
+\section{Results: hyperparameter selection and held-out test (Stage 7)}
+\label{sec:results}
+
+\subsection{Selection on validation seeds \tier{T3}}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.82\linewidth]{figures/fig2_stage7_validation_selection.pdf}
+  \caption{\tier{T3, validation} Stage~7 grid on validation seeds 150--169. Hollow circles: the 12 $(\lambda,\alpha)$ settings with bandit seed~0. Star: the setting chosen by the pre-registered rule (\calls{} $\le0.50$, best mean return). Filled blue: the selected setting pooled over its three bandit copies, which lies just above the limit (0.509); the limit was applied to the grid run, before the copies existed. Two settings with higher return were excluded by the limit, one of them by 0.002.}
+  \label{fig:validation}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\caption{\tier{T3} Stage~7 validation grid (bandit seed 0, 20 validation episodes per setting). Eligible: validation \calls{} $\le0.50$. The selected setting is bold.}
+\label{tab:grid}
+\begin{tabular}{@{}rrrrrc@{}}
+\toprule
+$\lambda$ & $\alpha$ & Mean return & Median return & \calls & Eligible \\
+\midrule
+0     & 0.25 & $-102.56$ & $-118.11$ & 0.773 & \\
+0     & 0.5  & $-98.68$  & $-97.40$  & 0.420 & \checkmark \\
+0     & 1    & $-86.57$  & $-96.15$  & 0.502 & \\
+0.025 & 0.25 & $-89.93$  & $-96.36$  & 0.559 & \\
+0.025 & 0.5  & $-85.28$  & $-86.42$  & 0.524 & \\
+\textbf{0.025} & \textbf{1} & $\mathbf{-88.67}$ & $\mathbf{-98.44}$ & \textbf{0.461} & \checkmark \\
+0.05  & 0.25 & $-96.96$  & $-97.01$ & 0.468 & \checkmark \\
+0.05  & 0.5  & $-97.83$  & $-97.04$ & 0.478 & \checkmark \\
+0.05  & 1    & $-96.64$  & $-96.73$ & 0.497 & \checkmark \\
+0.1   & 0.25 & $-96.76$  & $-96.73$ & 0.595 & \\
+0.1   & 0.5  & $-95.55$  & $-96.98$ & 0.449 & \checkmark \\
+0.1   & 1    & $-97.14$  & $-97.10$ & 0.406 & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:grid} and Figure~\ref{fig:validation} show the grid. Seven of the twelve settings were eligible, and the rule selected $\lambda=0.025$, $\alpha=1$ (validation mean $-88.67$, \calls{} $0.461$); no other eligible setting was within 1.0 of it, so no tie-break was needed. Two settings with higher mean validation return were excluded by the compute limit: $\lambda=0.025,\alpha=0.5$ ($-85.28$ at 0.524) and $\lambda=0,\alpha=1$ ($-86.57$ at 0.502). The return differences between nearby settings are small relative to the episode-level variability, so the selection itself is noisy.
+
+The selected setting retrained with bandit seeds 1 and 2 reached $-80.43$ and $-92.27$ on validation, at 0.523 and 0.518 \calls{}; pooled over the three copies, the validation mean was $-87.12$ at 0.509 \calls{}, slightly above the limit. The copies were not re-selected; the limit applies to the grid run as registered. On the same validation seeds, the pooled bandit's paired advantage over uniform random was $+5.2$ $[-2.7, 13.3]$. Validation differences against the fixed schedules were larger ($+10.3$ to $+17.5$), but these numbers are biased by selection and are reported only for context.
+
+\subsection{Held-out test: registered comparisons \tier{T1}}
+
+\begin{table}[t]
+\centering
+\small
+\caption{\tier{T1} Registered paired comparisons on held-out test seeds 200--229 ($n=30$ seeds). $\Delta$ = LinUCB minus comparator, with LinUCB and the random baselines averaged over their three copies per seed. CI: 95\% bootstrap. $p$: two-sided Wilcoxon signed-rank; Holm over the six comparisons. $\Delta$\calls: LinUCB \calls{} minus comparator \calls.}
+\label{tab:main}
+\begin{tabular}{@{}lrrrcrrr@{}}
+\toprule
+Comparator & $\Delta$ mean & 95\% CI & $\Delta$ median & Wins/30 & $p$ & Holm $p$ & $\Delta$\calls \\
+\midrule
+Fixed $h=1$        & $+8.53$ & $[\phantom{-}2.54, 14.58]$ & $+10.80$ & 19 & 0.011 & 0.057 & $-0.497$ \\
+Fixed $h=2$        & $+8.44$ & $[\phantom{-}4.50, 12.73]$ & $+5.11$  & 22 & 0.001 & \textbf{0.006} & $+0.002$ \\
+Fixed $h=3$        & $+6.53$ & $[\phantom{-}2.19, 11.07]$ & $+4.49$  & 20 & 0.017 & 0.070 & $+0.166$ \\
+Heuristic          & $+6.23$ & $[\phantom{-}1.92, 10.80]$ & $+3.41$  & 19 & 0.035 & 0.104 & $-0.064$ \\
+Uniform random     & $+2.96$ & $[-2.72, \phantom{0}8.64]$ & $+5.60$  & 17 & 0.339 & 0.426 & $+0.000$ \\
+Matched-mix random & $+2.73$ & $[-4.32, \phantom{0}9.20]$ & $+3.48$  & 20 & 0.213 & 0.426 & $+0.044$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.9\linewidth]{figures/fig3_stage7_test_paired_forest.pdf}
+  \caption{\tier{T1 blue; T2 grey} Held-out test seeds 200--229. Mean paired difference in return (LinUCB minus comparator) with 95\% bootstrap CI; the environment seed is the paired unit. Blue: the six registered comparisons with the three bandit copies pooled, and Holm-corrected Wilcoxon $p$ on the right. Grey: each bandit copy on its own (supplementary).}
+  \label{fig:forest}
+\end{figure}
+
+Table~\ref{tab:main} and Figure~\ref{fig:forest} give the registered result. The pooled LinUCB controller had the highest mean test return of all families ($-90.97$, Table~\ref{tab:cost}). Its mean advantage over each fixed schedule and over the heuristic was between $+6.2$ and $+8.5$ return points, and every one of these four bootstrap intervals excludes zero. After Holm correction over the six registered comparisons, only the comparison with fixed $h=2$ remains significant at the 5\% level ($+8.44$ $[4.50, 12.73]$, 22 wins out of 30, Holm $p=0.006$). This comparison is also the most informative about compute: the two controllers used almost the same number of policy calls per step (0.503 vs.\ 0.501). Against fixed $h=1$ the bandit used half the calls, but the corrected $p$ is 0.057.
+
+Against the random baselines the differences are small and uncertain. The bandit's mean advantage was $+2.96$ $[-2.72, 8.64]$ over uniform random and $+2.73$ $[-4.32, 9.20]$ over matched-mix random (both Holm $p=0.43$). The bandit won on 17 and 20 of 30 seeds, respectively. These intervals include zero but also include advantages of 8--9 return points, which is as large as the advantage over the fixed schedules, so the test cannot distinguish ``no benefit from context'' from a moderate benefit. We therefore report the result as \emph{no reliable advantage}, not as equivalence. Survival did not differ: the bandit survived to the time limit in none of its 90 test episodes, and the random baselines in three (two uniform, one matched-mix); McNemar's test on the seed-level survival indicators gave $p=1.0$ for every registered comparison.
+
+\subsection{Inference cost \tier{T1/T2}}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Test return and inference cost per controller family on seeds 200--229. Families with three copies pool 90 episodes. \calls: total diffusion calls divided by total environment steps. Survived: episodes that reached the 1600-step time limit; all other episodes ended in a fall, except one out-of-bounds episode each for LinUCB (copy s2), uniform random and matched-mix random.}
+\label{tab:cost}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Controller & Episodes & Mean & Median & SD & Mean steps & \calls & Survived \\
+\midrule
+Fixed $h=1$         & 30 & $-99.50$ & $-86.95$ & 15.58 & 124.9 & 1.000 & 0 \\
+Fixed $h=2$         & 30 & $-99.41$ & $-97.34$ & 4.78  & 194.9 & 0.501 & 0 \\
+Fixed $h=3$         & 30 & $-97.50$ & $-97.48$ & 0.40  & 102.0 & 0.337 & 0 \\
+Heuristic           & 30 & $-97.20$ & $-97.33$ & 0.64  & 92.0  & 0.567 & 0 \\
+Uniform random      & 90 & $-93.93$ & $-96.76$ & 16.32 & 168.5 & 0.503 & 2 \\
+Matched-mix random  & 90 & $-93.70$ & $-96.95$ & 17.26 & 163.5 & 0.459 & 1 \\
+\textbf{LinUCB}     & 90 & $\mathbf{-90.97}$ & $-94.50$ & 19.65 & 180.7 & 0.503 & 0 \\
+\quad copy s0       & 30 & $-87.91$ & $-94.50$ & 17.70 & 140.8 & 0.438 & 0 \\
+\quad copy s1       & 30 & $-90.20$ & $-87.64$ & 26.62 & 253.7 & 0.515 & 0 \\
+\quad copy s2       & 30 & $-94.80$ & $-95.93$ & 11.74 & 147.7 & 0.543 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.82\linewidth]{figures/fig4_stage7_test_return_vs_compute.pdf}
+  \caption{\tier{T1/T2, descriptive} Held-out test return against diffusion-policy calls per environment step. Stars: controller families pooled over three copies (90 episodes); small dots: single bandit copies or random controller seeds. One uniform-random seed (c0, $-93.8$ at 0.508) is hidden behind its family star.}
+  \label{fig:compute}
+\end{figure}
+
+Table~\ref{tab:cost} and Figure~\ref{fig:compute} relate return to compute. At 0.503 calls per step, the bandit halves the inference of per-step replanning (fixed $h=1$) and matches fixed $h=2$ and uniform random. It uses about 49\% more calls than fixed $h=3$ (0.337), which had a lower mean return, and 11\% fewer than the heuristic (0.567). Because each call is a full 50-iteration DDIM sample, a \calls{} of 0.503 corresponds to about 25 denoiser evaluations per environment step, against 50 for fixed $h=1$. The bandit's own copies differ in compute (0.438 to 0.543), and only copy s0 met the 0.50 limit on the test seeds.
+
+The question asks for a controller that improves performance \emph{while reducing} inference. Relative to replanning every step, the bandit does both in its point estimates, but the return difference is not significant after correction. Relative to a fixed schedule of equal cost ($h=2$), it improves return without changing compute. Relative to the cheapest schedule ($h=3$), it buys a higher mean return with more compute. Relative to random horizon selection at the same compute, we find no reliable improvement.
+
+% =====================================================================
+\section{Robustness and behaviour \tier{T2}}
+\label{sec:robust}
+
+\paragraph{Heavy tails and long episodes}
+Returns have heavy tails: most episodes end in an early fall near $-97$, and a few long episodes produce much higher returns. Twelve of the 30 test seeds include at least one long episode (at least 400 steps, or survival) for some controller. Excluding these seeds (Table~\ref{tab:longep} in Appendix~\ref{app:extra}) leaves the differences against fixed $h=2$ ($+7.88$ $[3.33, 12.58]$), fixed $h=3$ ($+6.71$) and the heuristic ($+6.51$) essentially unchanged, but the difference against fixed $h=1$ shrinks to $+2.54$ $[-4.19, 9.33]$. The differences against the random baselines become slightly larger ($+4.19$ and $+5.15$), with intervals that still include zero. The three largest seed-level differences account for more than the whole mean difference against the random baselines (top-3 share 1.08 for uniform and 1.15 for matched-mix), whereas against the fixed schedules they account for 35--46\%. Trimmed and winsorised means and leave-one-seed-out estimates do not change the sign of any registered comparison.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.82\linewidth]{figures/fig5_stage7_test_per_seed_vs_uniform.pdf}
+  \caption{\tier{T2} Per-seed return difference on the test seeds, LinUCB (mean of 3 copies) minus uniform random (mean of 3 controller seeds), sorted. Dashed line and band: the registered mean difference and its 95\% CI. LinUCB is higher on 17 of 30 seeds; the mean depends on a few large differences.}
+  \label{fig:perseed}
+\end{figure}
+
+\paragraph{Variation across bandit copies}
+The three copies, trained with the same hyperparameters and seeds but different tie-breaking randomness, behave differently (Table~\ref{tab:cost}, grey rows of Figure~\ref{fig:forest}). Their horizon mixes on the test seeds were $(0.22, 0.27, 0.51)$, $(0.31, 0.44, 0.25)$ and $(0.38, 0.41, 0.22)$ for $h=(1,2,3)$, and their learned weights differ in sign for several features; for example, the weight of chunk jerk for $h=3$ is $+3.6$ in copy s0 and $-2.3$ and $-2.2$ in copies s1 and s2. A single pass over 50 training episodes is evidently not enough for the bandit to converge to a stable policy. Copy s0, the one selected on validation, was the strongest on test ($-87.91$), but its advantage over uniform random ($+6.0$ $[-0.7, 14.0]$) and over matched-mix random ($+5.8$ $[-2.1, 14.5]$) is not reliable either, even though it used fewer calls than both (0.438). Copy s2 was slightly worse than uniform random.
+
+\paragraph{Compute-matched view}
+Uniform random and the pooled bandit have the same compute (paired \calls{} difference $-0.000$ $[-0.015, 0.014]$), so the uniform comparison is compute-matched. The matched-mix baseline used fewer calls than the pooled bandit (difference $+0.044$ $[0.031, 0.057]$), because the bandit copies s1 and s2 chose short horizons more often than s0, whose validation decisions defined the mix.
+
+\paragraph{What the bandit responds to}
+Figure~\ref{fig:horizon} shows the mean horizon chosen in each quartile of a feature, across all 8{,}180 test decisions of the three copies. Shorter horizons are associated with jerky or spread-out proposed chunks (mean horizon 1.61 in the top jerk quartile vs.\ 2.20 in the bottom), with falling fast (1.51 in the most negative vertical-velocity quartile), and with fast hull rotation (1.76 in the top angular-speed quartile). The hull angle itself has little association. These are associations along the bandit's own trajectories, not causal effects. The last five decisions before a fall had a slightly shorter mean horizon than all other decisions (1.84 over 450 decisions vs.\ 2.00 over 7{,}730). The bandit agreed with the heuristic's choice in 46\% of decisions; it relies more on chunk features than on hull angle, which the heuristic uses.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig6_stage7_test_horizon_by_state.pdf}
+  \caption{\tier{T2, associational} Mean horizon chosen by LinUCB (3 copies, 8{,}180 test decisions) by quartile of each state or chunk feature, with 95\% CI. Shorter horizons go with jerky or spread-out chunks, fast falling and fast hull rotation; hull angle matters little.}
+  \label{fig:horizon}
+\end{figure}
+
+% =====================================================================
+\section{\texorpdfstring{Delayed-reward ablation: $\Hfb=10$ feedback window (Stage 8) \tier{T4}}{Delayed-reward ablation: H=10 feedback window (Stage 8)}}
+\label{sec:stage8}
+
+\paragraph{Motivation and protocol}
+The Stage~7 reward (Eq.~\ref{eq:chunkreward}) only sees the one to three steps that a decision executes. A decision that makes a fall likely a few steps later is not penalised for it. Stage~8 replaced this reward with the 10-step window reward of Eq.~\ref{eq:windowreward}, kept everything else fixed (policy, features, horizons, training and validation seeds, compute limit, selection rule), and fixed $\lambda=0.025$, the Stage~7 choice, while varying $\alpha\in\{0.25,0.5,1\}$. A separate block of test seeds (300--329) was reserved, to be used only if a setting was selected.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\tier{T4, validation only} Stage~8 $\Hfb=10$ grid on validation seeds 150--169 (bandit seed 0, $\lambda=0.025$, 20 episodes each). Micro \calls: ratio of totals (the selection measure); macro: mean of per-episode ratios. Horizon shares are fractions of decisions. No setting met \calls{} $\le0.50$, so none was selected and no test was run. Stage~7 references on the same seeds: chunk LinUCB (3 copies) $-87.12$ at 0.509; uniform random $-92.27$ at 0.505.}
+\label{tab:stage8}
+\begin{tabular}{@{}rrrrrrcc@{}}
+\toprule
+$\alpha$ & Mean & Median & SD & \calls{} micro & \calls{} macro & $h=1/2/3$ share & Survived \\
+\midrule
+0.25 & $-93.67$  & $-95.93$ & 6.92  & 0.782 & 0.816 & 0.83 / 0.05 / 0.12 & 0 \\
+0.5  & $-105.32$ & $-98.25$ & 10.57 & 0.539 & 0.528 & 0.51 / 0.12 / 0.37 & 0 \\
+1.0  & $-83.09$  & $-89.65$ & 30.26 & 0.591 & 0.653 & 0.38 / 0.55 / 0.07 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.82\linewidth]{figures/fig7_stage8_h10_validation_only.pdf}
+  \caption{\tier{T4, validation only, exploratory} Stage~8: the three $\Hfb=10$ delayed-reward settings (black hollow diamonds) on validation seeds 150--169, with Stage~7 controllers on the same seeds for reference. None met the 0.50 compute limit, so no setting was selected and \textbf{no held-out test was run}.}
+  \label{fig:stage8}
+\end{figure}
+
+\paragraph{Result}
+Table~\ref{tab:stage8} and Figure~\ref{fig:stage8} show the outcome. All three settings exceeded the compute limit on validation (0.78, 0.54 and 0.59 calls per step), so under the registered rule no setting was selected, the copy-training and test phases were not run, and the reserved test seeds were never used. This is the registered result of Stage~8: \emph{the $\Hfb=10$ delayed reward did not produce a compute-feasible controller in this grid.} With the longer window, the bandit chose $h=1$ much more often at small $\alpha$ (83\% of decisions at $\alpha=0.25$), which is plausible: every decision whose window contains a fall receives the same fall penalty, regardless of its horizon, while the compute penalty still favours long horizons only weakly.
+
+\paragraph{Exploratory comparison}
+The $\alpha=1$ setting had the highest validation mean of any controller in either stage ($-83.09$), but with 0.59 calls per step, three time-limit survivals that dominate its SD of 30, and paired intervals against the Stage~7 bandit ($+4.0$ $[-11.7, 21.0]$) and uniform random ($+9.2$ $[-3.2, 23.4]$) that include zero. Its advantages over the fixed $h=2$ and heuristic controllers ($+15.3$ and $+14.3$, uncorrected Wilcoxon $p=0.048$ and $0.019$) come with more compute (+0.09 to +0.15 \calls) and do not survive exclusion of long-episode seeds. The $\alpha=0.5$ setting was clearly worse than the Stage~7 bandit on validation ($-18.2$ $[-26.8, -10.7]$). These comparisons are uncorrected, on validation seeds, and on settings that failed the selection rule; they generate hypotheses but do not support claims, and in particular \textbf{Stage~8 has no held-out test result}.
+
+% =====================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Varying the horizon versus choosing it}
+The main pattern in the registered results is that the bandit and both random baselines all had higher mean test returns than any fixed schedule, while the differences among the three variable-horizon controllers were small and uncertain. A plausible reading is that, for this policy, \emph{mixing} execution horizons helps on its own, for example by breaking up periodic gaits that lead the walker into the same falls, and that the bandit's context-dependence adds little on top of this. Our design can separate these two effects only weakly: with 30 test seeds, the confidence intervals against the random baselines still allow effects as large as those against the fixed schedules. A direct test of the ``mixing'' hypothesis, for example comparing random controllers with different mixes against fixed schedules, was not part of the registered analysis.
+
+\paragraph{Why the bandit may not exploit context}
+Several factors limit what the bandit can learn. (i) \emph{Little training data}: one pass over 50 episodes, nearly all of which end in a fall, gives only a few thousand decisions per controller, and the three copies learned visibly different weights. (ii) \emph{Weak, myopic reward}: the Stage~7 reward averages one to three per-step rewards, which are small and noisy except at a fall; the consequences of a horizon choice usually appear later. Stage~8 tried to address this with a 10-step window but pushed the bandit towards short horizons and over the compute limit. (iii) \emph{A bandit, not a sequential decision process}: each decision changes future states, which LinUCB ignores \citep{sutton2018rl}. (iv) \emph{A weak base policy}: when the walker falls in almost every episode regardless of the controller, the room for a controller of execution horizons to improve return is small, and the outcome depends heavily on a few long episodes.
+
+\paragraph{Cost accounting}
+We measure cost in policy calls per environment step, which is exact and hardware-independent; every call has the same cost (50 DDIM iterations of the same network) and the controller's own computation is negligible by comparison. We did not measure wall-clock time, and actual speed-ups would depend on batching and hardware. Halving the calls relative to $h=1$ is a property of any controller with mean horizon near 2, not specific to the bandit.
+
+\paragraph{Limitations}
+\begin{itemize}[leftmargin=*]
+\item \emph{Single environment and policy.} All results concern one low-dimensional task and one frozen, weak diffusion policy. We make no claim about image-based or manipulation tasks, where chunking is more common.
+\item \emph{Sample size.} 30 test seeds give wide intervals for the comparisons with random baselines; the absence of a significant difference is not evidence of equivalence.
+\item \emph{Selection on a noisy grid.} Validation means are based on 20 episodes and differences between settings are of the order of the noise, so the selected setting is not necessarily the best in the grid. Validation numbers for the selected setting are optimistic by construction.
+\item \emph{Pooled compute just above the limit.} The selection used one bandit copy (0.461 \calls{} on validation); the pooled copies were at 0.509 on validation and 0.503 on test. We kept the registered procedure rather than re-selecting.
+\item \emph{Stage 8 is exploratory.} It used a smaller grid (one $\lambda$), no copies and no test.
+\item \emph{Development seeds.} Development results in Appendix~\ref{app:dev} use seeds 0--9, which overlapped with demonstration collection, and the Stage~6 pilot used validation seeds 150--159 before the Stage~7 protocol was fixed. Neither affects the held-out test seeds.
+\end{itemize}
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We asked whether a contextual bandit can learn when a frozen diffusion policy should replan. On BipedalWalker, a LinUCB controller choosing among execution horizons 1--3 for an 8-action chunk achieved the highest mean held-out return of all controllers we tested, at half the policy calls of per-step replanning. However, after correction for multiple comparisons it was reliably better only than a fixed horizon of 2 at the same compute, and it showed no reliable advantage over random horizon selection. A delayed 10-step reward, intended to give the bandit a longer view of its decisions, did not produce any setting within the compute limit. Our evidence therefore supports the narrower conclusion that varying the execution horizon can beat fixed schedules in this setting, but not yet that a bandit learns \emph{when} to replan better than chance. Natural next steps are a stronger base policy, more training episodes for the bandit, rewards that account for future consequences without favouring short horizons, and comparisons against random-mix controllers designed to isolate the value of context.
+
+% =====================================================================
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+% =====================================================================
+\clearpage
+\appendix
+
+\section{Development of the diffusion policy and earlier stages \tier{T4}}
+\label{app:dev}
+
+These results come from the project's midway report and from the Stage~3--6 result files; they were used for development only. Seeds 0--9 overlapped with the seeds used for demonstration collection, so these numbers are not independent evaluations.
+
+\paragraph{Data and training (midway report)}
+The demonstrator was a hand-written heuristic walking controller. Of 100 demonstrations (74{,}522 transitions), the 26 with return at least 150 (39{,}238 transitions) were kept and split 80/20 by episode. Two DAgger-style rounds added 3{,}250 and 3{,}708 transitions (30 trajectories each), for 46{,}196 transitions in total. The model was trained for 100 epochs per round; the best validation loss of the expert-only model was about 0.0174.
+
+\begin{table}[h]
+\centering
+\small
+\caption{\tier{T4} Development results on seeds 0--9 (10 episodes each). Stage~3 compares checkpoints with per-step replanning; Stages~4--5 use the round-2 checkpoint. Mean calls = diffusion calls per episode.}
+\label{tab:dev}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Stage & Controller & Mean return & SD & Mean steps & Mean calls \\
+\midrule
+3 & Original checkpoint, $h=1$ & $-126.28$ & 2.20 & 107.9 & 107.9 \\
+3 & DAgger round 1, $h=1$ & $-114.54$ & 13.40 & 132.6 & 132.6 \\
+3 & DAgger round 2, $h=1$ & $-94.24$ & 13.54 & 125.9 & 125.9 \\
+\midrule
+4 & Fixed $h=1$ & $-94.24$ & 13.54 & 125.9 & 125.9 \\
+4 & Fixed $h=2$ & $-97.38$ & 3.62 & 144.5 & 72.4 \\
+4 & Fixed $h=3$ & $-97.51$ & 0.61 & 101.9 & 34.2 \\
+\midrule
+5 & Uniform random (mean $h$ 2.00) & $-93.69$ & 5.96 & 133.5 & 66.9 \\
+5 & Heuristic (mean $h$ 1.81) & $-97.47$ & 0.60 & 87.1 & 48.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Stage 6 pilot}
+A pilot LinUCB controller ($\lambda=0.05$, $\alpha=0.5$, 10 training episodes) reached a mean return of $-83.8$ on seeds 150--159, against $-84.0$ for uniform random. The pilot motivated the larger, pre-registered Stage~7 grid; it used part of what later became the validation seeds, so the Stage~7 validation numbers should not be read as independent of it.
+
+\section{Additional test analyses \tier{T2}}
+\label{app:extra}
+
+\begin{table}[h]
+\centering
+\small
+\caption{\tier{T2} Long-episode sensitivity on the test seeds. Seeds on which any controller had an episode of at least 400 steps or survived (12 of 30) are excluded; $n=18$ seeds remain.}
+\label{tab:longep}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+LinUCB minus & $\Delta$ mean, all 30 seeds & $\Delta$ mean [95\% CI], 18 seeds \\
+\midrule
+Fixed $h=1$ & $+8.53$ & $+2.54$ $[-4.19, \phantom{0}9.33]$ \\
+Fixed $h=2$ & $+8.44$ & $+7.88$ $[\phantom{-}3.33, 12.58]$ \\
+Fixed $h=3$ & $+6.53$ & $+6.71$ $[\phantom{-}1.69, 11.82]$ \\
+Heuristic & $+6.23$ & $+6.51$ $[\phantom{-}1.50, 11.58]$ \\
+Uniform random & $+2.96$ & $+4.19$ $[-1.84, 10.03]$ \\
+Matched-mix random & $+2.73$ & $+5.15$ $[-0.17, 10.51]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\caption{\tier{T2} Per-copy comparisons with the random baselines on the test seeds, with paired compute differences. $\Delta$\calls{} $<0$ means the bandit used fewer calls.}
+\label{tab:percopy}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Bandit & vs. & $\Delta$ return [95\% CI] & Wins/30 & $\Delta$\calls{} [95\% CI] \\
+\midrule
+Pooled & Uniform     & $+2.96$ $[-2.72, \phantom{0}8.64]$ & 17 & $-0.000$ $[-0.015, \phantom{-}0.014]$ \\
+Pooled & Matched-mix & $+2.73$ $[-4.32, \phantom{0}9.20]$ & 20 & $+0.044$ $[\phantom{-}0.031, \phantom{-}0.057]$ \\
+s0     & Uniform     & $+6.02$ $[-0.71, 14.01]$ & 15 & $-0.095$ $[-0.117, -0.070]$ \\
+s0     & Matched-mix & $+5.79$ $[-2.13, 14.48]$ & 17 & $-0.050$ $[-0.072, -0.027]$ \\
+s1     & Uniform     & $+3.74$ $[-5.80, 13.89]$ & 16 & $+0.015$ $[-0.011, \phantom{-}0.040]$ \\
+s1     & Matched-mix & $+3.50$ $[-7.14, 14.45]$ & 16 & $+0.059$ $[\phantom{-}0.035, \phantom{-}0.083]$ \\
+s2     & Uniform     & $-0.87$ $[-6.24, \phantom{0}4.73]$ & 14 & $+0.061$ $[\phantom{-}0.042, \phantom{-}0.079]$ \\
+s2     & Matched-mix & $-1.10$ $[-7.22, \phantom{0}4.79]$ & 17 & $+0.106$ $[\phantom{-}0.086, \phantom{-}0.124]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reproducibility}
+\label{app:repro}
+
+\paragraph{Code and checkpoint}
+All Stage~7 and Stage~8 runs used the same code and checkpoint. The SHA-256 hashes recorded in \texttt{selection.json} at selection time begin as follows (full hashes in the accompanying \texttt{README.md}):
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & SHA-256 (prefix) \\
+\midrule
+\texttt{diffusion\_policy\_dagger\_round2.pt} (checkpoint) & \texttt{136290d5323f} \\
+\texttt{linucb\_controller.py} & \texttt{fb7f9bd65818} \\
+\texttt{stage7\_evaluator.py} & \texttt{990a33dd8f6e} \\
+\texttt{controllers\_stage7.py} & \texttt{ea7c87aebd52} \\
+\texttt{reward\_windows.py} & \texttt{b6b395669adf} \\
+\texttt{run\_stage7.py} & \texttt{4018676dac69} \\
+\texttt{diffusion\_policy\_v2.py} & \texttt{3e12ea7c1ac2} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Seeds and randomness}
+Training seeds 100--149, validation 150--169, Stage~7 test 200--229 (used once), Stage~8 reserved test 300--329 (never used). LinUCB tie-breaking uses a generator seeded by (bandit seed, environment seed, 0) in training and (bandit seed, environment seed, 1) in evaluation; random controllers are seeded by (controller seed, environment seed). The diffusion sampler uses a fixed initial noise (seed 42), so given the state the chunk is deterministic.
+
+\paragraph{Analysis}
+Every number in this report was read from the saved analysis outputs listed in \texttt{README.md}. The script \texttt{scripts/verify\_numbers.py} re-reads those files and checks the numbers quoted in the tables and text; its log is \texttt{data/verify\_numbers.log}. No experiment was re-run to produce this report.
+
+\end{document}

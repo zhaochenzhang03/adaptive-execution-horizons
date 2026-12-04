@@ -1,0 +1,67 @@
+OK   Fig3 fixed h=1 mean diff                                poster=    +8.5 file=8.53449
+OK   Fig3 fixed h=1 CI lo                                    poster=     2.5 file=2.54037
+OK   Fig3 fixed h=1 CI hi                                    poster=    14.6 file=14.5807
+OK   Fig3 fixed h=1 Holm p                                   poster=   0.057 file=0.0565153
+OK   Fig3 fixed h=2 mean diff                                poster=    +8.4 file=8.44261
+OK   Fig3 fixed h=2 CI lo                                    poster=     4.5 file=4.50407
+OK   Fig3 fixed h=2 CI hi                                    poster=    12.7 file=12.7267
+OK   Fig3 fixed h=2 Holm p                                   poster=   0.006 file=0.00571065
+OK   Fig3 fixed h=3 mean diff                                poster=    +6.5 file=6.52608
+OK   Fig3 fixed h=3 CI lo                                    poster=     2.2 file=2.19199
+OK   Fig3 fixed h=3 CI hi                                    poster=    11.1 file=11.0723
+OK   Fig3 fixed h=3 Holm p                                   poster=   0.070 file=0.0698147
+OK   Fig3 heuristic mean diff                                poster=    +6.2 file=6.22864
+OK   Fig3 heuristic CI lo                                    poster=     1.9 file=1.9249
+OK   Fig3 heuristic CI hi                                    poster=    10.8 file=10.8003
+OK   Fig3 heuristic Holm p                                   poster=   0.104 file=0.10361
+OK   Fig3 uniform mean diff                                  poster=    +3.0 file=2.96305
+OK   Fig3 uniform CI lo                                      poster=    -2.7 file=-2.71766
+OK   Fig3 uniform CI hi                                      poster=     8.6 file=8.64186
+OK   Fig3 uniform Holm p                                     poster=   0.426 file=0.425866
+OK   Fig3 matched-mix mean diff                              poster=    +2.7 file=2.72957
+OK   Fig3 matched-mix CI lo                                  poster=    -4.3 file=-4.32184
+OK   Fig3 matched-mix CI hi                                  poster=     9.2 file=9.20199
+OK   Fig3 matched-mix Holm p                                 poster=   0.426 file=0.425866
+OK   Finding 1: +8.4 vs fixed h=2                            poster=    +8.4 file=8.44261   [tex: '+8.4}']
+OK   Finding 1: CI lo                                        poster=     4.5 file=4.50407   [tex: 'CI $[4.5, 12.7]$']
+OK   Finding 1: CI hi                                        poster=    12.7 file=12.7267
+OK   Finding 1: Holm p                                       poster=   0.006 file=0.00571065   [tex: 'Holm $p=0.006$']
+OK   Finding 1: LinUCB pooled c/s (test)                     poster=   0.503 file=0.502889   [tex: '0.503 vs.\\ 0.501']
+OK   Finding 1: fixed h=2 c/s (test)                         poster=   0.501 file=0.501283
+OK   Finding 1: others min diff                              poster=    +6.2 file=6.22864   [tex: '$+6.2$ to $+8.5$']
+OK   Finding 1: others max diff                              poster=    +8.5 file=8.53449
+OK   Finding 1: others min Holm p                            poster=   0.057 file=0.0565153   [tex: 'Holm $p\\ge0.057$']
+OK   Finding 2: +3.0 vs uniform                              poster=    +3.0 file=2.96305   [tex: '+3.0, +2.7']
+OK   Finding 2: +2.7 vs matched-mix                          poster=    +2.7 file=2.72957
+OK   Finding 2: uniform CI lo                                poster=    -2.7 file=-2.71766   [tex: 'uniform $[-2.7, 8.6]$']
+OK   Finding 2: uniform CI hi                                poster=     8.6 file=8.64186
+OK   Finding 2: matched-mix CI lo                            poster=    -4.3 file=-4.32184   [tex: 'matched-mix $[-4.3, 9.2]$']
+OK   Finding 2: matched-mix CI hi                            poster=     9.2 file=9.20199
+OK   Finding 2: Holm p (both)                                poster=    0.43 file=0.425866   [tex: 'Holm $p=0.43$']
+OK   Finding 2: Holm p matched-mix                           poster=    0.43 file=0.425866
+OK   Finding 2: 'gains near 9' (mean of CI uppers)           poster=     8.9 file=8.92193
+OK   Protocol: selected setting validation c/s               poster=   0.461 file=0.460666   [tex: '(0.461 \\cs)']
+OK   Protocol: selected = best mean validation return among c/s <= 0.50
+OK   Fig4 LinUCB pooled mean                                 poster=   -91.0 file=-90.9692
+OK   Fig4 uniform random pooled mean                         poster=   -93.9 file=-93.9323
+OK   Fig4 matched-mix pooled mean                            poster=   -93.7 file=-93.6988
+OK   Fig4/caption: pooled c/s 0.503                          poster=   0.503 file=0.502889   [tex: 'the 3 pooled copies used 0.503']
+OK   Caption: selected val c/s 0.461                         poster=   0.461 file=0.460666   [tex: '(selected: 0.461)']
+OK   Caption: half the calls of h=1 (ratio)                  poster=    0.50 file=0.502889
+OK   Robust: excl. long, vs fixed h=1                        poster=    +2.5 file=2.53741
+OK   Robust: excl. long, CI lo                               poster=    -4.2 file=-4.18959
+OK   Robust: excl. long, CI hi                               poster=     9.3 file=9.33089
+OK   Robust: excl. long, vs fixed h=2                        poster=    +7.9 file=7.87844
+OK   Robust: mean h, highest-jerk bin                        poster=    1.61 file=1.61467   [tex: '1.61 vs.\\ 2.20']
+OK   Robust: mean h, lowest-jerk bin                         poster=    2.20 file=2.20049
+OK   Robust: mean h, fastest-falling bin                     poster=    1.51 file=1.51345   [tex: '(1.51)']
+OK   H10: no setting meets the 0.50 limit; none selected
+OK   Fig7 alpha=0.25 mean return                             poster=   -93.7 file=-93.6667
+OK   Fig7 alpha=0.5 mean return                              poster=  -105.3 file=-105.325
+OK   Fig7 alpha=1 mean return                                poster=   -83.1 file=-83.0862
+OK   H10 box: min c/s                                        poster=    0.54 file=0.538638   [tex: '0.54--0.78']
+OK   H10 box: max c/s                                        poster=    0.78 file=0.781617
+OK   Fig7 Stage 7 selected point                             poster=   -88.7 file=-88.6722
+OK   H10 box: reserved seeds 300-329 stated as unused
+
+65 OK, 0 FAIL

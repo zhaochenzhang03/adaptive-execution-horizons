@@ -1,0 +1,11 @@
+# Transcribed from the Stage 3-5 CSVs on Google Drive (read earlier in this session; Drive not re-read overnight).
+# Seeds 0-9, which overlapped demonstration collection (midway-report caveat). Exploratory (tier T4).
+stage,method,episodes,mean_return,std_return,mean_steps,mean_calls,mean_horizon
+3,checkpoint_original_N1,10,-126.28,2.20,107.9,,1
+3,checkpoint_dagger_round1_N1,10,-114.54,13.40,132.6,,1
+3,checkpoint_dagger_round2_N1,10,-94.24,13.54,125.9,,1
+4,fixed_1,10,-94.24,13.54,125.9,125.9,1
+4,fixed_2,10,-97.38,3.62,144.5,72.4,2
+4,fixed_3,10,-97.51,0.61,101.9,34.2,3
+5,uniform_random,10,-93.69,5.96,133.5,66.9,2.00
+5,heuristic,10,-97.47,0.60,87.1,48.7,1.81

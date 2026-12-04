@@ -1,0 +1,70 @@
+OK   Card 1: LinUCB - fixed h=2: poster +8.4 = file 8.44261   [tex: '+8.4}']
+OK   Card 1: Holm-adjusted p: poster 0.006 = file 0.00571065   [tex: 'Holm-adjusted $p = 0.006$']
+OK   Card 1: 'same compute' (|0.503-0.501| < 0.01 c/s)   [tex: 'same compute']
+OK   Card 2: LinUCB - uniform random: poster +3.0 = file 2.96305   [tex: '+3.0}']
+OK   Card 1: 'significant' (Holm p < 0.05)   [tex: 'significant}']
+OK   Card 2: Holm-adjusted p: poster 0.426 = file 0.425866   [tex: 'Holm-adjusted $p = 0.426$']
+OK   Card 2: 'not significant' (Holm p >= 0.05)   [tex: 'not significant']
+OK   Card 2: matched-mix: poster +2.7 = file 2.72957   [tex: 'matched-mix: +2.7, also n.s.']
+OK   Card 2: matched-mix n.s. (Holm p >= 0.05)
+OK   Fig: fixed_1 mean: poster +8.5 = file 8.53449
+OK   Fig: fixed_1 CI lo: poster 2.5 = file 2.54037
+OK   Fig: fixed_1 CI hi: poster 14.6 = file 14.5807
+OK   Fig: fixed_1 Holm p: poster 0.057 = file 0.0565153
+OK   Fig: fixed_2 mean: poster +8.4 = file 8.44261
+OK   Fig: fixed_2 CI lo: poster 4.5 = file 4.50407
+OK   Fig: fixed_2 CI hi: poster 12.7 = file 12.7267
+OK   Fig: fixed_2 Holm p: poster 0.006 = file 0.00571065
+OK   Fig: fixed_3 mean: poster +6.5 = file 6.52608
+OK   Fig: fixed_3 CI lo: poster 2.2 = file 2.19199
+OK   Fig: fixed_3 CI hi: poster 11.1 = file 11.0723
+OK   Fig: fixed_3 Holm p: poster 0.070 = file 0.0698147
+OK   Fig: heuristic mean: poster +6.2 = file 6.22864
+OK   Fig: heuristic CI lo: poster 1.9 = file 1.9249
+OK   Fig: heuristic CI hi: poster 10.8 = file 10.8003
+OK   Fig: heuristic Holm p: poster 0.104 = file 0.10361
+OK   Fig: uniform_random mean: poster +3.0 = file 2.96305
+OK   Fig: uniform_random CI lo: poster -2.7 = file -2.71766
+OK   Fig: uniform_random CI hi: poster 8.6 = file 8.64186
+OK   Fig: uniform_random Holm p: poster 0.426 = file 0.425866
+OK   Fig: matched_mix mean: poster +2.7 = file 2.72957
+OK   Fig: matched_mix CI lo: poster -4.3 = file -4.32184
+OK   Fig: matched_mix CI hi: poster 9.2 = file 9.20199
+OK   Fig: matched_mix Holm p: poster 0.426 = file 0.425866
+OK   Caption: fixed h=2 is the ONLY comparison significant after Holm   [tex: 'significant after Holm correction over 6 comparisons: only fixed $h=2$']
+OK   Caption: both random-horizon CIs include 0   [tex: 'no demonstrated advantage}, but not proof of equivalence']
+OK   Setup/axis: 30 held-out seeds   [tex: '30} held-out environment seeds']
+OK   Fig: LinUCB pooled mean return: poster -91.0 = file -90.9692
+OK   Fig: uniform random pooled mean: poster -93.9 = file -93.9323
+OK   Fig: matched-mix pooled mean: poster -93.7 = file -93.6988
+OK   Caption: pooled LinUCB c/s on test: poster 0.503 = file 0.502889   [tex: 'pooled LinUCB measured 0.503']
+OK   Caption: budget 0.50 applied at validation selection   [tex: 'The 0.50 budget was applied at validation selection']
+OK   Caption: LinUCB and uniform random 'similar returns at about 0.50 c/s'
+OK   H=10: no configuration met the budget; none selected   [tex: 'No {\\boldmath$H\\!=\\!10$} configuration satisfied the compute budget']
+OK   H=10: labelled validation only, no held-out test   [tex: 'Validation only \\,---\\, no held-out test']
+OK   Fig: H=10 alpha=0.25 validation return (plotted): poster -93.7 = file -93.6667
+OK   Fig: H=10 alpha=0.25 c/s > 0.50 (plotted in over-budget region)
+OK   Fig: H=10 alpha=0.5 validation return (plotted): poster -105.3 = file -105.325
+OK   Fig: H=10 alpha=0.5 c/s > 0.50 (plotted in over-budget region)
+OK   Fig: H=10 alpha=1 validation return (plotted): poster -83.1 = file -83.0862
+OK   Fig: H=10 alpha=1 c/s > 0.50 (plotted in over-budget region)
+OK   Robustness: mean h, top jerk quartile: poster 1.61 = file 1.61467   [tex: '1.61 vs.\\ 2.20']
+OK   Robustness: mean h, bottom jerk quartile: poster 2.20 = file 2.20049
+OK   Robustness: mean h, fastest-falling quartile: poster 1.51 = file 1.51345   [tex: '1.51 when falling fastest']
+OK   Robustness: labelled correlation only   [tex: 'Correlation only, not causal.']
+OK   Robustness: lowest copy mean: poster -94.8 = file -94.8006   [tex: '$-$94.8 to $-$87.9']
+OK   Robustness: highest copy mean: poster -87.9 = file -87.9098
+OK   Robustness: vs fixed h=1, all seeds: poster +8.5 = file 8.53449
+OK   Robustness: vs fixed h=1, excl. long-episode seeds: poster +2.5 = file 2.53741   [tex: '+8.5 $\\to$ +2.5']
+OK   Setup: matched-mix uses selected LinUCB's validation frequencies (0.287, 0.245, 0.469)   [tex: "Horizons drawn with LinUCB's validation frequencies, ignoring the state"]
+OK   Text present: 8-action chunk   [tex: '8-action chunk']
+OK   Text present: 1 call = 50 denoising steps   [tex: '1 call = 50 denoising steps']
+OK   Text present: $h \in \{1, 2, 3\}$   [tex: '$h \\in \\{1, 2, 3\\}$']
+OK   Text present: BipedalWalker-v3   [tex: 'BipedalWalker-v3']
+OK   Text present: policy calls per environment step   [tex: 'policy calls per environment step']
+OK   Takeaway 2: +3.0 and +2.7 vs random both n.s.   [tex: '+3.0 and +2.7 vs.\\ random: not significant.']
+OK   Takeaway 2 wording   [tex: 'no demonstrated advantage} over random horizons']
+OK   Takeaway 3: H=10 marked validation only   [tex: 'compute budget {\\mdseries\\color{ink2}(validation only)}']
+OK   No significance claim against random baselines anywhere
+
+68 OK, 0 FAIL

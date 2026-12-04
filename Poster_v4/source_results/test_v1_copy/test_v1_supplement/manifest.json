@@ -1,0 +1,24 @@
+{
+  "checks": {
+    "complete_grid": true,
+    "episodes": 390,
+    "linucb_state_hashes_match": true,
+    "matched_mix_equals_selection": true
+  },
+  "eval_episodes_sha256": "43626d60824656b43d9418974b1fc4c5042d9db2d9b44b0b0175c074fb0f6a8d",
+  "files": [
+    "horizon_mix_check.csv",
+    "linucb_vs_random_compute_matched.csv",
+    "long_episode_sensitivity.csv",
+    "long_episodes.csv",
+    "paired_pooled_and_per_copy.csv",
+    "per_seed_returns.csv",
+    "per_seed_steps.csv",
+    "test_return_vs_compute.png",
+    "test_summary_all_methods.csv",
+    "manifest.json"
+  ],
+  "group": "D_test",
+  "long_episode_steps": 400,
+  "selection": "/content/drive/MyDrive/adaptive_horizon_project/results/stage7/A_grid/selection.json"
+}

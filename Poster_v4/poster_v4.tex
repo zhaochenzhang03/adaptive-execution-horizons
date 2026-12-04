@@ -1,0 +1,257 @@
+% Research poster v4 (targeted revision of v3). 60 x 36 in landscape. CMU 10-703 final project.
+% Build: latexmk -pdf poster_v4.tex   (pdfLaTeX; Overleaf: upload poster_v4.tex + figures/, compiler pdfLaTeX)
+% Every number comes from the final report; scripts/check_poster_v4_numbers.py checks them against source_results/.
+\documentclass{article}
+\usepackage[paperwidth=60in,paperheight=36in,margin=0in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sfdefault,lf]{FiraSans}
+\usepackage[cmintegrals]{newtxsf}
+\usepackage{anyfontsize}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\hyphenpenalty=10000\exhyphenpenalty=10000
+
+% ---------------- palette (unchanged) ----------------
+\definecolor{cmured}{HTML}{A6192E}
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{ink2}{HTML}{52514E}
+\definecolor{rule}{HTML}{D9D7D2}
+\definecolor{paper}{HTML}{F7F6F3}
+\definecolor{lublue}{HTML}{2A78D6}
+\definecolor{lublueBG}{HTML}{EAF2FC}
+\definecolor{orange}{HTML}{EB6834}
+\definecolor{orangeDK}{HTML}{C4511F}
+\definecolor{orangeBG}{HTML}{FDEEE7}
+\definecolor{t4grey}{HTML}{6E6C66}
+\definecolor{sig}{HTML}{FFF3C4}
+
+% ---------------- type scale (pt): body 40, nothing below 30 ----------------
+\newcommand{\bodysize}{\fontsize{40}{52}\selectfont}
+\newcommand{\smallsize}{\fontsize{35}{46}\selectfont}
+\newcommand{\capsize}{\fontsize{33}{43}\selectfont}
+\newcommand{\footsize}{\fontsize{30}{38}\selectfont}
+\newcommand{\blocktitlesize}{\fontsize{62}{70}\selectfont}
+
+\newcommand{\tier}[2][lublue]{\tikz[baseline=(t.base)]\node[fill=#1,text=white,rounded corners=7pt,inner xsep=12pt,inner ysep=6pt,font=\fontsize{30}{30}\selectfont\bfseries](t){#2};}
+
+\newtcolorbox{block}[2][]{enhanced, breakable=false, colback=white, colframe=white, boxrule=0pt,
+  left=0.5in, right=0.5in, top=0.4in, bottom=0.45in, arc=0pt, before skip=0pt, after skip=0.45in,
+  borderline north={10pt}{0pt}{cmured},
+  title={\blocktitlesize\bfseries\color{cmured}#2}, coltitle=cmured, colbacktitle=white,
+  attach title to upper, after title={\par\vspace{0.32in}\raggedright}, #1}
+
+\newtcolorbox{finding}[1][]{enhanced, arc=14pt, boxrule=5pt, left=0.35in, right=0.3in, top=0.25in, bottom=0.25in,
+  nobeforeafter, width=10.45in, height=4.1in, valign=center, #1}
+
+\setlist[itemize]{leftmargin=1.1em, itemsep=0.45em, topsep=0pt, label={\color{cmured}\textbullet}}
+
+\begin{document}
+\bodysize\color{ink}
+\pagecolor{paper}
+
+% ============================== title banner ==============================
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[cmured] (current page.north west) rectangle ([yshift=-3.9in]current page.north east);
+  \node[anchor=north west, text=white, inner sep=0] at ([xshift=0.8in,yshift=-0.65in]current page.north west)
+    {\fontsize{112}{124}\selectfont\bfseries Adaptive Execution Horizons for Diffusion Policies};
+  \node[anchor=north west, text=white!88!cmured, inner sep=0] at ([xshift=0.8in,yshift=-2.55in]current page.north west)
+    {\fontsize{46}{54}\selectfont Chenzhang Zhao \quad\textperiodcentered\quad 10-703 Deep Reinforcement Learning, Carnegie Mellon University};
+  \node[anchor=north east, text=white, align=right, inner sep=0] at ([xshift=-0.8in,yshift=-0.85in]current page.north east)
+    {\fontsize{40}{52}\selectfont BipedalWalker-v3\\[0.2in] frozen diffusion policy + LinUCB\\[0.2in] pre-registered held-out test};
+\end{tikzpicture}
+
+\newsavebox{\colA}\newsavebox{\colB}\newsavebox{\colC}
+% ====================================================== column A (17.8 in): question, method, setup
+\sbox{\colA}{%
+\begin{minipage}[t]{17.8in}
+\begin{block}{Motivation}
+\begin{tabular}{@{}>{\color{lublue}\bfseries}l@{\hspace{0.35in}}l@{}}
+Replan often & responsive, but every call runs\\
+ & expensive diffusion inference\\[0.25in]
+Execute longer & saves computation,\\
+ & but may reduce adaptability
+\end{tabular}
+
+\vspace{0.32in}
+\begin{tcolorbox}[enhanced, colback=cmured!7, colframe=cmured, boxrule=5pt, arc=14pt, halign=center,
+  top=0.3in, bottom=0.3in]
+{\fontsize{76}{86}\selectfont\bfseries\color{cmured} Can we learn \emph{when} to replan?}
+\end{tcolorbox}
+\end{block}
+
+\begin{block}{Method: learn the horizon}
+\centering
+\begin{tikzpicture}[x=1in, y=1in, >={Stealth[length=0.42in, width=0.34in]},
+  box/.style={rounded corners=16pt, line width=4pt, align=center, minimum height=2.15in, inner sep=0.15in},
+  flow/.style={->, line width=7pt, draw=ink2},
+  cell/.style={minimum width=1.33in, minimum height=1.05in, line width=3pt, inner sep=0}]
+  % main loop
+  \node[box, draw=ink2, fill=paper, minimum width=4.6in] (obs) at (2.3, 0)
+    {{\fontsize{44}{52}\selectfont\bfseries Observe}\\[0.06in]{\fontsize{34}{42}\selectfont state}};
+  \node[box, draw=ink, fill=white, minimum width=8.6in] (dp) at (12.1, 0)
+    {{\fontsize{44}{52}\selectfont\bfseries Diffusion policy}\\[0.06in]{\fontsize{34}{42}\selectfont 1 call = 50 denoising steps}};
+  \node[box, draw=lublue, fill=lublueBG, minimum width=8.6in] (bandit) at (12.1, -7.0)
+    {{\fontsize{44}{52}\selectfont\bfseries\color{lublue} LinUCB bandit}\\[0.06in]{\fontsize{34}{42}\selectfont choose $h\in\{1,2,3\}$}};
+  \node[box, draw=lublue, fill=lublue, text=white, minimum width=4.6in] (exe) at (2.3, -7.0)
+    {{\fontsize{44}{52}\selectfont\bfseries Execute}\\[0.06in]{\fontsize{34}{42}\selectfont first $h$ actions}};
+  % chunk of 8 actions
+  \foreach \i in {1,...,8} {
+    \pgfmathsetmacro{\xx}{5.35 + (\i-1)*1.43}
+    \ifnum\i<3
+      \node[cell, draw=lublue, fill=lublue] (c\i) at (\xx, -3.5) {};
+    \else
+      \node[cell, draw=t4grey!70, fill=white, dash pattern=on 9pt off 6pt] (c\i) at (\xx, -3.5) {};
+    \fi
+  }
+  \node[anchor=south west, inner sep=0, font=\fontsize{36}{44}\selectfont\bfseries] at ($(c1.north west)+(0,0.22)$)
+    {8-action chunk};
+  \draw[decorate, decoration={brace, mirror, amplitude=14pt}, line width=3.5pt, draw=lublue]
+    ($(c1.south west)+(0.02,-0.15)$) -- ($(c2.south east)+(-0.02,-0.15)$)
+    node[midway, below=0.32in, font=\fontsize{34}{40}\selectfont\bfseries, text=lublue] {run ($h=2$)};
+  \draw[decorate, decoration={brace, mirror, amplitude=14pt}, line width=3.5pt, draw=t4grey]
+    ($(c3.south west)+(0.02,-0.15)$) -- ($(c5.south east)+(-0.02,-0.15)$)
+    node[midway, below=0.32in, font=\fontsize{34}{40}\selectfont, text=t4grey] {discarded};
+  % arrows
+  \draw[flow] (obs) -- (dp);
+  \draw[flow] (dp.south -| c7.north) -- (c7.north);
+  \draw[flow] (c7.south) -- (bandit.north -| c7.south);
+  \draw[flow] (bandit) -- node[above=0.08in, font=\fontsize{40}{48}\selectfont\bfseries, text=lublue] {$h$} (exe);
+  \draw[flow, draw=cmured] (exe) -- node[right=0.15in, font=\fontsize{40}{48}\selectfont\bfseries, text=cmured, pos=0.5] {} (obs);
+  \node[font=\fontsize{40}{48}\selectfont\bfseries, text=cmured, rotate=90] at (1.35, -3.5) {replan};
+\end{tikzpicture}
+
+\vspace{0.55in}
+\raggedright
+{\smallsize\bfseries Bandit feedback during training}\par\vspace{0.25in}
+\begin{tikzpicture}[x=1in, y=1in]
+  \foreach \row/\yy/\n/\lab/\col in {7/0/2/{Stage 7: the $h$ executed steps}/orange, 8/-1.25/10/{Stage 8: a 10-step window}/orangeDK} {
+    \node[anchor=west, inner sep=0, font=\smallsize] at (0, \yy) {\lab};
+    \foreach \k in {0,...,9} \draw[line width=2.5pt, draw=ink2!60, fill=white] (9.3+\k*0.74, \yy-0.24) rectangle ++(0.62, 0.48);
+    \fill[\col] (9.3, \yy-0.24) rectangle ++(\n*0.74-0.12, 0.48);
+  }
+\end{tikzpicture}
+\end{block}
+
+\begin{block}{Setup}
+\begin{tabular}{@{}>{\bfseries}p{3.6in}@{}p{12.9in}@{}}
+Task & BipedalWalker-v3 \\[0.06in]
+Policy & frozen diffusion policy, 8-action chunk \\[0.06in]
+Horizons & $h \in \{1, 2, 3\}$ \\[0.06in]
+Test & \textbf{30} held-out environment seeds \\[0.06in]
+Baselines & fixed $h$, heuristic, uniform / matched-mix$^{*}$ random \\[0.06in]
+Compute & policy calls per environment step
+\end{tabular}
+
+\vspace{0.25in}
+{\capsize\color{ink2}$^{*}$Horizons drawn with LinUCB's validation frequencies, ignoring the state.\par}
+\end{block}
+\end{minipage}}%
+% ====================================================== column B (22.4 in): results
+\sbox{\colB}{%
+\begin{minipage}[t]{22.4in}
+\begin{block}{Held-out test: main result \ \tier{T1}}
+\begin{finding}[colback=lublueBG, colframe=lublue]
+\begin{tabular}{@{}m{3.55in}@{\hspace{0.2in}}>{\raggedright\arraybackslash}m{6.0in}@{}}
+{\fontsize{138}{140}\selectfont\bfseries\color{lublue} +8.4}\par{\smallsize\color{ink2}\hspace*{0.1in}return} &
+{\fontsize{46}{56}\selectfont\bfseries vs. fixed {\boldmath$h=2$}}\par\vspace{0.12in}
+{\smallsize Holm-adjusted $p = 0.006$}\par\vspace{0.08in}
+{\smallsize\bfseries\color{lublue} significant}{\smallsize\color{ink2}, same compute}
+\end{tabular}
+\end{finding}\hfill
+\begin{finding}[colback=white, boxrule=0pt, colframe=white,
+  borderline={5pt}{0pt}{orange, dash pattern=on 22pt off 12pt}]
+\begin{tabular}{@{}m{3.55in}@{\hspace{0.2in}}>{\raggedright\arraybackslash}m{6.0in}@{}}
+{\fontsize{138}{140}\selectfont\bfseries\color{orangeDK} +3.0}\par{\smallsize\color{ink2}\hspace*{0.1in}return} &
+{\fontsize{46}{56}\selectfont\bfseries vs. uniform random}\par\vspace{0.12in}
+{\smallsize Holm-adjusted $p = 0.426$}\par\vspace{0.08in}
+{\smallsize\bfseries\color{orangeDK} not significant}\par\vspace{0.08in}
+{\smallsize\color{ink2} matched-mix: +2.7, also n.s.}
+\end{tabular}
+\end{finding}
+
+\vspace{0.35in}
+\centering\includegraphics[width=\linewidth]{figures/fig3_v4_forest.pdf}\par
+\vspace{0.2in}\raggedright
+{\capsize\color{ink2} Filled marker and \colorbox{sig}{\strut highlight} = significant after Holm correction over 6 comparisons: only fixed $h=2$. Random-horizon intervals include 0: \textbf{no demonstrated advantage}, but not proof of equivalence.\par}
+\end{block}
+
+\begin{block}{Return vs.\ compute \ \tier{T1}}
+\centering\includegraphics[width=\linewidth]{figures/fig4_v4_compute.pdf}\par
+\vspace{0.2in}\raggedright
+{\capsize\color{ink2} LinUCB and uniform random achieved similar returns at about 0.50 policy calls per step. The 0.50 budget was applied at validation selection; pooled LinUCB measured 0.503 on the held-out test.\par}
+\end{block}
+\end{minipage}}%
+% ====================================================== column C (16.6 in): H=10, robustness, takeaways
+\sbox{\colC}{%
+\begin{minipage}[t]{16.6in}
+\begin{block}{Delayed reward, $\boldsymbol{H=10}$ \ \tier[t4grey]{T4}}
+\begin{tcolorbox}[enhanced, colback=t4grey, colframe=t4grey, arc=10pt, halign=center, top=0.14in, bottom=0.14in,
+  before skip=0pt, after skip=0.3in]
+{\fontsize{40}{48}\selectfont\bfseries\color{white} Validation only \,---\, no held-out test}
+\end{tcolorbox}
+\centering\includegraphics[width=\linewidth]{figures/fig7_v4_h10.pdf}\par
+\vspace{0.2in}\raggedright
+{\fontsize{42}{54}\selectfont\bfseries No {\boldmath$H\!=\!10$} configuration satisfied the compute budget.\par}
+\end{block}
+
+\begin{block}{Robustness \ \tier[ink2]{T2}}
+\begin{tcolorbox}[enhanced, nobeforeafter, width=7.65in, height=3.95in, colback=paper, colframe=ink2!45, boxrule=3pt,
+  arc=12pt, left=0.25in, right=0.2in, top=0.2in, bottom=0.2in]
+\raggedright{\smallsize\bfseries Varies across bandit seeds}\par\vspace{0.12in}
+{\fontsize{52}{58}\selectfont\bfseries\color{ink2} $-$94.8 to $-$87.9}\par\vspace{0.1in}
+{\capsize\color{ink2} LinUCB mean return, 3 copies. Without long episodes, gain vs.\ fixed $h=1$: +8.5 $\to$ +2.5.\par}
+\end{tcolorbox}\hfill
+\begin{tcolorbox}[enhanced, nobeforeafter, width=7.65in, height=3.95in, colback=paper, colframe=ink2!45, boxrule=3pt,
+  arc=12pt, left=0.25in, right=0.2in, top=0.2in, bottom=0.2in]
+\raggedright{\smallsize\bfseries Shorter $h$ when unstable}\par\vspace{0.12in}
+{\fontsize{52}{58}\selectfont\bfseries\color{ink2} 1.61 vs.\ 2.20}\par\vspace{0.1in}
+{\capsize\color{ink2} mean $h$, jerkiest vs.\ smoothest 25\% of chunks; 1.51 when falling fastest.\par}
+\vfill{\capsize\bfseries\color{cmured} Correlation only, not causal.\par}
+\end{tcolorbox}
+\end{block}
+
+\begin{block}{Takeaways}
+\begin{tikzpicture}[x=1in, y=1in,
+  num/.style={circle, text=white, minimum size=1.15in, font=\fontsize{52}{52}\selectfont\bfseries},
+  msg/.style={anchor=west, text width=13.4in, align=left, font=\fontsize{46}{56}\selectfont\bfseries}]
+  \node[num, fill=lublue] at (0.58, 0) {1};
+  \node[msg] at (1.5, 0) {Variable horizons help against some fixed schedules.};
+  % the key interpretive point, set apart
+  \fill[orangeBG, rounded corners=14pt] (-0.15, -1.1) rectangle (15.3, -3.95);
+  \draw[orange, line width=5pt, rounded corners=14pt] (-0.15, -1.1) rectangle (15.3, -3.95);
+  \node[num, fill=orangeDK] at (0.58, -2.2) {2};
+  \node[msg, text width=13.6in] at (1.5, -2.2) {Context-aware LinUCB has \textcolor{orangeDK}{no demonstrated advantage} over random horizons.};
+  \node[anchor=north west, inner sep=0, font=\smallsize, text=ink2] at (1.5, -3.2) {+3.0 and +2.7 vs.\ random: not significant.};
+  \node[num, fill=t4grey] at (0.58, -4.95) {3};
+  \node[msg] at (1.5, -4.95) {{\boldmath$H\!=\!10$} delayed feedback did not meet the compute budget {\mdseries\color{ink2}(validation only)}.};
+\end{tikzpicture}
+
+\vspace{0.3in}
+{\smallsize\raggedright\color{ink2} Limited by a weak base diffusion policy, a single environment, and training variability.\par}
+\end{block}
+
+{\footsize\color{ink2}
+Report: validation selection (best return at $\le$\,0.50 calls/step), 3 bandit seeds pooled, paired bootstrap 95\% CI, Wilcoxon test, Holm correction.\par\vspace{0.12in}
+Chi et al., Diffusion Policy, RSS 2023 \textperiodcentered{} Song et al., DDIM, ICLR 2021 \textperiodcentered{} Li et al., LinUCB, WWW 2010 \textperiodcentered{} Holm 1979.\par}
+\end{minipage}}%
+\typeout{POSTER colA height+depth: \the\dimexpr\ht\colA+\dp\colA\relax}
+\typeout{POSTER colB height+depth: \the\dimexpr\ht\colB+\dp\colB\relax}
+\typeout{POSTER colC height+depth: \the\dimexpr\ht\colC+\dp\colC\relax}
+\typeout{POSTER available: \the\dimexpr 36in-4.6in-0.6in\relax}
+\begin{tikzpicture}[remember picture, overlay]
+  \node[anchor=north west, inner sep=0] at ([xshift=0.8in,yshift=-4.6in]current page.north west) {\usebox{\colA}};
+  \node[anchor=north west, inner sep=0] at ([xshift=19.4in,yshift=-4.6in]current page.north west) {\usebox{\colB}};
+  \node[anchor=north west, inner sep=0] at ([xshift=42.6in,yshift=-4.6in]current page.north west) {\usebox{\colC}};
+\end{tikzpicture}
+\end{document}
