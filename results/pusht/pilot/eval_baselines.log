@@ -1,0 +1,8 @@
+[eval] results/pusht/pilot/eval_baselines: 50 episodes to run (0 already done)
+  tick 50: active 50, pending 0, done 0, calls 1241, 270s
+  tick 100: active 44, pending 0, done 6, calls 2434, 559s
+  tick 150: active 36, pending 0, done 14, calls 3411, 826s
+  tick 200: active 28, pending 0, done 22, calls 4222, 1065s
+  tick 250: active 26, pending 0, done 24, calls 4945, 1294s
+  tick 300: active 0, pending 0, done 50, calls 5631, 1517s
+[done] eval results/pusht/pilot/eval_baselines in 1522s; policy fingerprint unchanged (40158.326115)

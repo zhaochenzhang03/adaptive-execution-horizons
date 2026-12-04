@@ -1,0 +1,4 @@
+env seed 4300001; 10 fps = real time (control rate 10 Hz)
+fixed2: rerun score 0.9464, steps 300, calls 150; evaluation CSV score 0.9464
+uniform_c0: rerun score 0.9949, steps 300, calls 148; evaluation CSV score 0.9949
+linucb_s0: rerun score 0.9573, steps 300, calls 125; evaluation CSV score 0.9573

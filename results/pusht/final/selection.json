@@ -1,0 +1,14 @@
+{
+  "written": "2026-12-04, after the 3 validation runs finished and before any held-out test result was read",
+  "rule": "highest mean validation score among lambda with validation calls/step <= 0.50; ties to lower calls/step",
+  "alpha": 1.0,
+  "validation_seeds": "2000-2024",
+  "grid": {
+    "0.25": {"mean_score": 0.8571, "success_rate": 0.52, "calls_per_step": 0.3953, "h_counts": [178, 733, 1463]},
+    "0.5":  {"mean_score": 0.8803, "success_rate": 0.44, "calls_per_step": 0.3692, "h_counts": [1, 635, 1649]},
+    "1.0":  {"mean_score": 0.8857, "success_rate": 0.36, "calls_per_step": 0.3570, "h_counts": [0, 424, 1828]}
+  },
+  "selected_lambda": 1.0,
+  "model_dir": "results/pusht/final/models/a1_l1",
+  "note": "All three lambdas are within budget; the score differences on 25 validation seeds are small (0.857-0.886) and not a reliable ranking. The rule was applied as pre-registered."
+}

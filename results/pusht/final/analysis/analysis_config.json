@@ -1,0 +1,8 @@
+{
+  "episodes": [
+    "results/pusht/final/test/episodes.csv"
+  ],
+  "label": "Push-T held-out test (50 official test seeds)",
+  "exploratory": false,
+  "budget": 0.5
+}

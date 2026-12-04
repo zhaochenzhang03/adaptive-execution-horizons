@@ -1,0 +1,8 @@
+[eval] results/pusht/final/validation/a1_l1: 25 episodes to run (0 already done)
+  tick 50: active 25, pending 0, done 0, calls 500, 244s
+  tick 100: active 25, pending 0, done 0, calls 951, 477s
+  tick 150: active 21, pending 0, done 4, calls 1349, 703s
+  tick 200: active 18, pending 0, done 7, calls 1689, 920s
+  tick 250: active 16, pending 0, done 9, calls 1981, 1130s
+  tick 300: active 0, pending 0, done 25, calls 2252, 1336s
+[done] eval results/pusht/final/validation/a1_l1 in 1343s; policy fingerprint unchanged (40158.326115)

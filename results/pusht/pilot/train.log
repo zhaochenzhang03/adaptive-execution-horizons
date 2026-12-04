@@ -1,0 +1,15 @@
+  tick 50: active 20, pending 20, done 0, calls 488, 250s
+  tick 100: active 20, pending 20, done 0, calls 1015, 498s
+  tick 150: active 20, pending 18, done 2, calls 1658, 748s
+  tick 200: active 20, pending 14, done 6, calls 2265, 982s
+  tick 250: active 20, pending 12, done 8, calls 2883, 1212s
+  tick 300: active 19, pending 0, done 21, calls 3447, 1437s
+  tick 350: active 19, pending 0, done 21, calls 3888, 1588s
+  tick 400: active 19, pending 0, done 21, calls 4348, 1730s
+  tick 450: active 17, pending 0, done 23, calls 4854, 1873s
+  tick 500: active 14, pending 0, done 26, calls 5324, 2015s
+  tick 550: active 10, pending 0, done 30, calls 5661, 2156s
+  tick 600: active 0, pending 0, done 40, calls 5913, 2298s
+[train] saved results/pusht/pilot/train/a1_l0/bandit_s0.npz; updates per arm [2591, 1025, 315]
+[train] saved results/pusht/pilot/train/a1_l0.5/bandit_s0.npz; updates per arm [179, 597, 1206]
+[done] train results/pusht/pilot/train in 2301s; policy fingerprint unchanged (40158.326115)

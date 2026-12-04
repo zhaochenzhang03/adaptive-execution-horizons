@@ -1,0 +1,8 @@
+{
+  "episodes": [
+    "results/pusht/smoke_test/stageA/episodes.csv"
+  ],
+  "label": "smoke test, 4 seeds",
+  "exploratory": true,
+  "budget": 0.5
+}

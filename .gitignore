@@ -7,3 +7,8 @@
 *.nav
 *.snm
 __pycache__/
+# Push-T extension: large/third-party artefacts (re-downloadable, see results/pusht/setup_and_reproducibility.md)
+pusht/checkpoints/*.ckpt
+pusht/third_party/
+pusht/scratch_workspace/
+results/pusht/official_eval/run_mps/media/

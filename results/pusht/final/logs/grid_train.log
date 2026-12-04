@@ -1,0 +1,22 @@
+  tick 50: active 30, pending 60, done 0, calls 579, 438s
+  tick 100: active 30, pending 60, done 0, calls 1123, 850s
+  tick 150: active 30, pending 59, done 1, calls 1653, 1240s
+  tick 200: active 30, pending 52, done 8, calls 2200, 1588s
+  tick 250: active 30, pending 47, done 13, calls 2742, 1937s
+  tick 300: active 30, pending 30, done 30, calls 3287, 2270s
+  tick 350: active 30, pending 25, done 35, calls 3894, 2609s
+  tick 400: active 30, pending 24, done 36, calls 4463, 2947s
+  tick 450: active 30, pending 20, done 40, calls 5016, 3287s
+  tick 500: active 30, pending 13, done 47, calls 5604, 3634s
+  tick 550: active 30, pending 8, done 52, calls 6168, 3968s
+  tick 600: active 29, pending 0, done 61, calls 6739, 4314s
+  tick 650: active 23, pending 0, done 67, calls 7214, 4644s
+  tick 700: active 22, pending 0, done 68, calls 7634, 4961s
+  tick 750: active 19, pending 0, done 71, calls 8027, 5267s
+  tick 800: active 13, pending 0, done 77, calls 8337, 5563s
+  tick 850: active 8, pending 0, done 82, calls 8512, 5846s
+  tick 900: active 0, pending 0, done 90, calls 8654, 6124s
+[train] saved results/pusht/final/models/a1_l0.25/bandit_s0.npz; updates per arm [217, 902, 1970]
+[train] saved results/pusht/final/models/a1_l0.5/bandit_s0.npz; updates per arm [61, 629, 2047]
+[train] saved results/pusht/final/models/a1_l1/bandit_s0.npz; updates per arm [28, 620, 2180]
+[done] train results/pusht/final/models in 6128s; policy fingerprint unchanged (40158.326115)

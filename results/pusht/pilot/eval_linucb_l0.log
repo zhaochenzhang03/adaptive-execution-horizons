@@ -1,0 +1,8 @@
+[eval] results/pusht/pilot/eval_linucb_l0: 10 episodes to run (0 already done)
+  tick 50: active 10, pending 0, done 0, calls 345, 325s
+  tick 100: active 10, pending 0, done 0, calls 786, 693s
+  tick 150: active 6, pending 0, done 4, calls 1106, 1032s
+  tick 200: active 6, pending 0, done 4, calls 1319, 1342s
+  tick 250: active 5, pending 0, done 5, calls 1489, 1641s
+  tick 300: active 0, pending 0, done 10, calls 1676, 1943s
+[done] eval results/pusht/pilot/eval_linucb_l0 in 1948s; policy fingerprint unchanged (40158.326115)

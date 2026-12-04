@@ -1,0 +1,8 @@
+[eval] results/pusht/final/test: 300 episodes to run (350 already done)
+  tick 50: active 300, pending 0, done 0, calls 5852, 871s
+  tick 100: active 282, pending 0, done 18, calls 11125, 1675s
+  tick 150: active 244, pending 0, done 56, calls 15887, 2394s
+  tick 200: active 204, pending 0, done 96, calls 19913, 3026s
+  tick 250: active 186, pending 0, done 114, calls 23467, 3596s
+  tick 300: active 0, pending 0, done 300, calls 26634, 4116s
+[done] eval results/pusht/final/test in 4119s; policy fingerprint unchanged (40158.326115)

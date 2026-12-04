@@ -1,0 +1,9 @@
+{
+  "episodes": [
+    "results/pusht/pilot/eval_baselines/episodes.csv",
+    "results/pusht/pilot/eval_linucb_l0/episodes.csv"
+  ],
+  "label": "pilot, 10 seeds, LinUCB lambda=0",
+  "exploratory": true,
+  "budget": 0.5
+}
